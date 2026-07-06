@@ -18,8 +18,8 @@ extern "C" fn zram_read(idx: int, page_data_dest: ptr) -> int
 fn on_panic(file: ptr, line: u32, reason: ptr):
     unsafe:
         # Print a panic message in bright red (color 12)
-        print_string(2, 14, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
-        print_string(2, 15, "System halted.", 12 as u8)
+        print_string(2, 15, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
+        print_string(2, 16, "System halted.", 12 as u8)
         cli()
         halt()
 
@@ -74,15 +74,16 @@ fn print_hex(col: int, row: int, val: int, color: u8):
 
 @unsafe
 fn kernel_main(magic: u32, addr: ptr):
-    # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face
+    # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
     
-    # Print glowing golden face (color 14)
-    print_string(35, 7,  "  /\\__/\\  ", 14 as u8)
-    print_string(35, 8,  " / o  o \\ ", 14 as u8)
-    print_string(35, 9,  "(  _  _  )", 14 as u8)
-    print_string(35, 10, " \\   ~  / ", 14 as u8)
-    print_string(35, 11, "  \\____/  ", 14 as u8)
+    # Print glowing golden spotted Leopard head (color 14)
+    print_string(31, 6,  "   /\\       /\\   ", 14 as u8)
+    print_string(31, 7,  "  /  \\__*__/  \\  ", 14 as u8)
+    print_string(31, 8,  " (  * o   o *  ) ", 14 as u8)
+    print_string(31, 9,  " (    .---.    ) ", 14 as u8)
+    print_string(31, 10, "  \\  / * * \\  /  ", 14 as u8)
+    print_string(31, 11, "   \\_________/   ", 14 as u8)
     
     # Print system name in bright white (color 15)
     print_string(30, 13, "L E O P A R D   O S", 15 as u8)
