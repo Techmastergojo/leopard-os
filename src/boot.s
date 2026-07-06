@@ -1,19 +1,40 @@
-# boot.s - 32-bit Multiboot bootstrap stub
+# boot.s - 64-bit Multiboot bootstrap stub (AOUT kludge version)
+
 .set MAGIC,    0x1BADB002
-.set FLAGS,    0x00000003  # Align modules, provide memory map
+.set FLAGS,    0x00010003  # Align modules, provide memory map, use AOUT kludge
 .set CHECKSUM, -(MAGIC + FLAGS)
 
 .section .multiboot
 .align 4
-.long MAGIC
-.long FLAGS
-.long CHECKSUM
+multiboot_header:
+    .long MAGIC
+    .long FLAGS
+    .long CHECKSUM
+    # AOUT kludge fields:
+    .long multiboot_header   # header_addr
+    .long kernel_start       # load_addr
+    .long code_and_data_end  # load_end_addr
+    .long kernel_end         # bss_end_addr
+    .long _start             # entry_addr
 
 .section .bss
+.align 4096
+pml4:
+    .skip 4096
+pdpt:
+    .skip 4096
+pdt:
+    .skip 4096
+
 .align 16
 stack_bottom:
     .skip 16384 # 16KB stack space
 stack_top:
+
+.global idt_entries
+.align 16
+idt_entries:
+    .skip 2048 # 256 entries * 8 bytes each
 
 .section .text
 .code32
@@ -24,10 +45,90 @@ _start:
     # Setup stack pointer
     mov $stack_top, %esp
 
-    # Call our OS-Lang main function
+    # Zero out page tables
+    mov $pml4, %edi
+    xor %eax, %eax
+    mov $3072, %ecx # 3 tables * 1024 dwords each
+    rep stosl
+
+    # PML4[0] = PDPT | 3
+    mov $pml4, %edi
+    mov $pdpt, %eax
+    or $3, %eax
+    mov %eax, (%edi)
+
+    # PDPT[0] = PDT | 3
+    mov $pdpt, %edi
+    mov $pdt, %eax
+    or $3, %eax
+    mov %eax, (%edi)
+
+    # PDT[0] = 0x83 (Present | Write | Huge Page)
+    mov $pdt, %edi
+    mov $0x83, %eax
+    mov %eax, (%edi)
+
+    # Enable PAE
+    mov %cr4, %eax
+    or $0x20, %eax
+    mov %eax, %cr4
+
+    # Load PML4 address into CR3
+    mov $pml4, %eax
+    mov %eax, %cr3
+
+    # Enable Long Mode in EFER MSR
+    mov $0xC0000080, %ecx
+    rdmsr
+    or $0x100, %eax
+    wrmsr
+
+    # Enable paging
+    mov %cr0, %eax
+    or $0x80000000, %eax
+    mov %eax, %cr0
+
+    # Load GDT
+    lgdt gdt64_desc
+
+    # Jump to 64-bit Long Mode!
+    # In GNU assembler, a long jump to a 64-bit segment is:
+    # ljmp $0x08, $start64
+    # Wait, some assemblers require ljmpl or raw bytes for compatibility.
+    # We will try standard ljmp first.
+    ljmp $0x08, $start64
+
+.code64
+start64:
+    # Set up 64-bit segment registers
+    mov $0x10, %ax
+    mov %ax, %ds
+    mov %ax, %es
+    mov %ax, %fs
+    mov %ax, %gs
+    mov %ax, %ss
+
+    # Call our OS-Lang 64-bit kernel main
+    mov $stack_top, %rsp
+
     call kernel_main
+
+.global get_idt_addr
+get_idt_addr:
+    mov $idt_entries, %rax
+    ret
 
 _hang:
     cli
     hlt
     jmp _hang
+
+.section .rodata
+.align 16
+gdt64:
+    .quad 0x0000000000000000 # Null descriptor
+    .quad 0x00209a0000000000 # 64-bit Code descriptor (selector 0x08)
+    .quad 0x0000920000000000 # 64-bit Data descriptor (selector 0x10)
+gdt64_desc:
+    .word . - gdt64 - 1
+    .long gdt64
