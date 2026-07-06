@@ -16,6 +16,8 @@ declare i8* @"malloc"(i64 %".1")
 
 declare void @"free"(i8* %".1")
 
+declare i64 @"lz4_decompress"(i8* %".1", i8* %".2", i64 %".3", i64 %".4")
+
 define void @"on_panic"(i8* %"file", i32 %"line", i8* %"reason") noreturn
 {
 entry:
@@ -27,10 +29,10 @@ entry:
   store i8* %"reason", i8** %"reason.1"
   %".8" = bitcast [39 x i8]* @".str.0" to i8*
   %".9" = trunc i64 12 to i8
-  call void @"print_string"(i64 2, i64 11, i8* %".8", i8 %".9")
+  call void @"print_string"(i64 2, i64 13, i8* %".8", i8 %".9")
   %".11" = bitcast [15 x i8]* @".str.1" to i8*
   %".12" = trunc i64 12 to i8
-  call void @"print_string"(i64 2, i64 12, i8* %".11", i8 %".12")
+  call void @"print_string"(i64 2, i64 14, i8* %".11", i8 %".12")
   call void asm sideeffect "cli", ""()
   call void asm sideeffect "hlt", ""()
   unreachable
@@ -301,23 +303,148 @@ entry:
   %".47" = bitcast [37 x i8]* @".str.10" to i8*
   %".48" = trunc i64 10 to i8
   call void @"print_string"(i64 2, i64 9, i8* %".47", i8 %".48")
-  %".50" = bitcast [59 x i8]* @".str.11" to i8*
-  %".51" = trunc i64 14 to i8
-  call void @"print_string"(i64 2, i64 10, i8* %".50", i8 %".51")
-  %".53" = trunc i64 10 to i32
+  %".50" = call i8* @"malloc"(i64 8)
+  %"src" = alloca i8*
+  store i8* %".50", i8** %"src"
+  %"src_val" = load i8*, i8** %"src"
+  %".52" = ptrtoint i8* %"src_val" to i64
+  %"src_int" = alloca i64
+  store i64 %".52", i64* %"src_int"
+  %"src_int_val" = load i64, i64* %"src_int"
+  %".54" = inttoptr i64 %"src_int_val" to i8*
+  %"p_src0" = alloca i8*
+  store i8* %".54", i8** %"p_src0"
+  %".56" = trunc i64 80 to i8
+  %"p_src0_val" = load i8*, i8** %"p_src0"
+  store i8 %".56", i8* %"p_src0_val"
+  %"src_int_val.1" = load i64, i64* %"src_int"
+  %"add" = add i64 %"src_int_val.1", 1
+  %"offset1" = alloca i64
+  store i64 %"add", i64* %"offset1"
+  %"offset1_val" = load i64, i64* %"offset1"
+  %".59" = inttoptr i64 %"offset1_val" to i8*
+  %"p_src1" = alloca i8*
+  store i8* %".59", i8** %"p_src1"
+  %".61" = trunc i64 65 to i8
+  %"p_src1_val" = load i8*, i8** %"p_src1"
+  store i8 %".61", i8* %"p_src1_val"
+  %"src_int_val.2" = load i64, i64* %"src_int"
+  %"add.1" = add i64 %"src_int_val.2", 2
+  %"offset2" = alloca i64
+  store i64 %"add.1", i64* %"offset2"
+  %"offset2_val" = load i64, i64* %"offset2"
+  %".64" = inttoptr i64 %"offset2_val" to i8*
+  %"p_src2" = alloca i8*
+  store i8* %".64", i8** %"p_src2"
+  %".66" = trunc i64 65 to i8
+  %"p_src2_val" = load i8*, i8** %"p_src2"
+  store i8 %".66", i8* %"p_src2_val"
+  %"src_int_val.3" = load i64, i64* %"src_int"
+  %"add.2" = add i64 %"src_int_val.3", 3
+  %"offset3" = alloca i64
+  store i64 %"add.2", i64* %"offset3"
+  %"offset3_val" = load i64, i64* %"offset3"
+  %".69" = inttoptr i64 %"offset3_val" to i8*
+  %"p_src3" = alloca i8*
+  store i8* %".69", i8** %"p_src3"
+  %".71" = trunc i64 65 to i8
+  %"p_src3_val" = load i8*, i8** %"p_src3"
+  store i8 %".71", i8* %"p_src3_val"
+  %"src_int_val.4" = load i64, i64* %"src_int"
+  %"add.3" = add i64 %"src_int_val.4", 4
+  %"offset4" = alloca i64
+  store i64 %"add.3", i64* %"offset4"
+  %"offset4_val" = load i64, i64* %"offset4"
+  %".74" = inttoptr i64 %"offset4_val" to i8*
+  %"p_src4" = alloca i8*
+  store i8* %".74", i8** %"p_src4"
+  %".76" = trunc i64 65 to i8
+  %"p_src4_val" = load i8*, i8** %"p_src4"
+  store i8 %".76", i8* %"p_src4_val"
+  %"src_int_val.5" = load i64, i64* %"src_int"
+  %"add.4" = add i64 %"src_int_val.5", 5
+  %"offset5" = alloca i64
+  store i64 %"add.4", i64* %"offset5"
+  %"offset5_val" = load i64, i64* %"offset5"
+  %".79" = inttoptr i64 %"offset5_val" to i8*
+  %"p_src5" = alloca i8*
+  store i8* %".79", i8** %"p_src5"
+  %".81" = trunc i64 32 to i8
+  %"p_src5_val" = load i8*, i8** %"p_src5"
+  store i8 %".81", i8* %"p_src5_val"
+  %"src_int_val.6" = load i64, i64* %"src_int"
+  %"add.5" = add i64 %"src_int_val.6", 6
+  %"offset6" = alloca i64
+  store i64 %"add.5", i64* %"offset6"
+  %"offset6_val" = load i64, i64* %"offset6"
+  %".84" = inttoptr i64 %"offset6_val" to i8*
+  %"p_src6" = alloca i8*
+  store i8* %".84", i8** %"p_src6"
+  %".86" = trunc i64 5 to i8
+  %"p_src6_val" = load i8*, i8** %"p_src6"
+  store i8 %".86", i8* %"p_src6_val"
+  %"src_int_val.7" = load i64, i64* %"src_int"
+  %"add.6" = add i64 %"src_int_val.7", 7
+  %"offset7" = alloca i64
+  store i64 %"add.6", i64* %"offset7"
+  %"offset7_val" = load i64, i64* %"offset7"
+  %".89" = inttoptr i64 %"offset7_val" to i8*
+  %"p_src7" = alloca i8*
+  store i8* %".89", i8** %"p_src7"
+  %".91" = trunc i64 0 to i8
+  %"p_src7_val" = load i8*, i8** %"p_src7"
+  store i8 %".91", i8* %"p_src7_val"
+  %".93" = call i8* @"malloc"(i64 32)
+  %"dest" = alloca i8*
+  store i8* %".93", i8** %"dest"
+  %"src_val.1" = load i8*, i8** %"src"
+  %"dest_val" = load i8*, i8** %"dest"
+  %".95" = call i64 @"lz4_decompress"(i8* %"src_val.1", i8* %"dest_val", i64 8, i64 32)
+  %"decomp_size" = alloca i64
+  store i64 %".95", i64* %"decomp_size"
+  %"dest_val.1" = load i8*, i8** %"dest"
+  %".97" = ptrtoint i8* %"dest_val.1" to i64
+  %"dest_int" = alloca i64
+  store i64 %".97", i64* %"dest_int"
+  %"dest_int_val" = load i64, i64* %"dest_int"
+  %"decomp_size_val" = load i64, i64* %"decomp_size"
+  %"add.7" = add i64 %"dest_int_val", %"decomp_size_val"
+  %"offset_null" = alloca i64
+  store i64 %"add.7", i64* %"offset_null"
+  %"offset_null_val" = load i64, i64* %"offset_null"
+  %".100" = inttoptr i64 %"offset_null_val" to i8*
+  %"p_null" = alloca i8*
+  store i8* %".100", i8** %"p_null"
+  %".102" = trunc i64 0 to i8
+  %"p_null_val" = load i8*, i8** %"p_null"
+  store i8 %".102", i8* %"p_null_val"
+  %".104" = bitcast [22 x i8]* @".str.11" to i8*
+  %".105" = trunc i64 14 to i8
+  call void @"print_string"(i64 2, i64 10, i8* %".104", i8 %".105")
+  %"dest_val.2" = load i8*, i8** %"dest"
+  %".107" = trunc i64 11 to i8
+  call void @"print_string"(i64 23, i64 10, i8* %"dest_val.2", i8 %".107")
+  %"src_val.2" = load i8*, i8** %"src"
+  call void @"free"(i8* %"src_val.2")
+  %"dest_val.3" = load i8*, i8** %"dest"
+  call void @"free"(i8* %"dest_val.3")
+  %".111" = bitcast [59 x i8]* @".str.12" to i8*
+  %".112" = trunc i64 14 to i8
+  call void @"print_string"(i64 2, i64 11, i8* %".111", i8 %".112")
+  %".114" = trunc i64 10 to i32
   %"a" = alloca i32
-  store i32 %".53", i32* %"a"
-  %".55" = trunc i64 0 to i32
+  store i32 %".114", i32* %"a"
+  %".116" = trunc i64 0 to i32
   %"b" = alloca i32
-  store i32 %".55", i32* %"b"
+  store i32 %".116", i32* %"b"
   %"a_val" = load i32, i32* %"a"
   %"b_val" = load i32, i32* %"b"
   %"div" = sdiv i32 %"a_val", %"b_val"
   %"c" = alloca i32
   store i32 %"div", i32* %"c"
-  %".58" = bitcast [38 x i8]* @".str.12" to i8*
-  %".59" = trunc i64 12 to i8
-  call void @"print_string"(i64 2, i64 11, i8* %".58", i8 %".59")
+  %".119" = bitcast [38 x i8]* @".str.13" to i8*
+  %".120" = trunc i64 12 to i8
+  call void @"print_string"(i64 2, i64 12, i8* %".119", i8 %".120")
   br label %"while.cond"
 while.cond:
   %"eq" = icmp eq i64 1, 1
@@ -338,5 +465,6 @@ while.end:
 @".str.8" = internal constant [16 x i8] c"Heap Alloc p1: \00"
 @".str.9" = internal constant [16 x i8] c"Heap Alloc p2: \00"
 @".str.10" = internal constant [37 x i8] c"Status: Heap verification completed!\00"
-@".str.11" = internal constant [59 x i8] c"Status: Testing exceptions, triggering division-by-zero...\00"
-@".str.12" = internal constant [38 x i8] c"Error: Exception verification failed!\00"
+@".str.11" = internal constant [22 x i8] c"Decompressed output: \00"
+@".str.12" = internal constant [59 x i8] c"Status: Testing exceptions, triggering division-by-zero...\00"
+@".str.13" = internal constant [38 x i8] c"Error: Exception verification failed!\00"

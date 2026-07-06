@@ -7,14 +7,15 @@ extern "C" fn init_pmm(mbi_addr: ptr)
 extern "C" fn init_allocator()
 extern "C" fn malloc(size: int) -> ptr
 extern "C" fn free(p: ptr)
+extern "C" fn lz4_decompress(src: ptr, dest: ptr, src_len: int, dest_len: int) -> int
 
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
     unsafe:
         # Print a panic message in bright red (color 12)
-        print_string(2, 11, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
-        print_string(2, 12, "System halted.", 12 as u8)
+        print_string(2, 13, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
+        print_string(2, 14, "System halted.", 12 as u8)
         cli()
         halt()
 
@@ -105,15 +106,64 @@ fn kernel_main(magic: u32, addr: ptr):
     free(p2)
     print_string(2, 9, "Status: Heap verification completed!", 10 as u8)
     
+    # Decompression Engine Verification: Decompress "AAAA AAAA" (8 bytes compressed)
+    let src: ptr = malloc(8)
+    let src_int: int = src as int
+    
+    let p_src0: ptr[u8] = src_int as ptr[u8]
+    *p_src0 = 80 as u8 # Token 0x50 (5 literals, 0 match len)
+    
+    let offset1: int = src_int + 1
+    let p_src1: ptr[u8] = offset1 as ptr[u8]
+    *p_src1 = 65 as u8 # 'A'
+    
+    let offset2: int = src_int + 2
+    let p_src2: ptr[u8] = offset2 as ptr[u8]
+    *p_src2 = 65 as u8 # 'A'
+    
+    let offset3: int = src_int + 3
+    let p_src3: ptr[u8] = offset3 as ptr[u8]
+    *p_src3 = 65 as u8 # 'A'
+    
+    let offset4: int = src_int + 4
+    let p_src4: ptr[u8] = offset4 as ptr[u8]
+    *p_src4 = 65 as u8 # 'A'
+    
+    let offset5: int = src_int + 5
+    let p_src5: ptr[u8] = offset5 as ptr[u8]
+    *p_src5 = 32 as u8 # ' '
+    
+    let offset6: int = src_int + 6
+    let p_src6: ptr[u8] = offset6 as ptr[u8]
+    *p_src6 = 5 as u8 # Offset = 5 (back to first 'A')
+    
+    let offset7: int = src_int + 7
+    let p_src7: ptr[u8] = offset7 as ptr[u8]
+    *p_src7 = 0 as u8
+    
+    let dest: ptr = malloc(32)
+    let decomp_size: int = lz4_decompress(src, dest, 8, 32)
+    
+    let dest_int: int = dest as int
+    let offset_null: int = dest_int + decomp_size
+    let p_null: ptr[u8] = offset_null as ptr[u8]
+    *p_null = 0 as u8
+    
+    print_string(2, 10, "Decompressed output: ", 14 as u8)
+    print_string(23, 10, dest as str, 11 as u8)
+    
+    free(src)
+    free(dest)
+    
     # Exception handling verification: trigger Divide-by-Zero
-    print_string(2, 10, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
+    print_string(2, 11, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
     
     let a: u32 = 10 as u32
     let b: u32 = 0 as u32
     let c: u32 = a / b
     
     # We should never reach here if exception interception succeeds
-    print_string(2, 11, "Error: Exception verification failed!", 12 as u8)
+    print_string(2, 12, "Error: Exception verification failed!", 12 as u8)
     
     while 1 == 1:
         halt()
