@@ -74,8 +74,27 @@ fn print_hex(col: int, row: int, val: int, color: u8):
 
 @unsafe
 fn kernel_main(magic: u32, addr: ptr):
-    # Clear screen with dark blue attribute (0x01) for premium feel
-    clear_screen(1 as u8)
+    # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face
+    clear_screen(0 as u8) # 0 = Black
+    
+    # Print glowing golden face (color 14)
+    print_string(35, 7,  "  /\\__/\\  ", 14 as u8)
+    print_string(35, 8,  " / o  o \\ ", 14 as u8)
+    print_string(35, 9,  "(  _  _  )", 14 as u8)
+    print_string(35, 10, " \\   ~  / ", 14 as u8)
+    print_string(35, 11, "  \\____/  ", 14 as u8)
+    
+    # Print system name in bright white (color 15)
+    print_string(30, 13, "L E O P A R D   O S", 15 as u8)
+    print_string(27, 15, "Loading secure microkernel...", 8 as u8) # Dark grey
+    
+    # Delay for visual effect
+    let mut delay: int = 0
+    while delay < 50000000:
+        delay = delay + 1
+        
+    # 2. Main System Screen Initialization
+    clear_screen(1 as u8) # Clear to dark blue for main diagnostic console
     
     # Boot banner (Gold/Yellow attribute 14)
     print_string(2, 1, "LeopardOS 64-bit Kernel v1.0.0", 14 as u8)
