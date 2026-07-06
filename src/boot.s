@@ -42,6 +42,10 @@ idt_entries:
 _start:
     cli
 
+    # Save Multiboot registers in EDX and EBP before we overwrite other registers
+    mov %eax, %edx # magic
+    mov %ebx, %ebp # pointer to multiboot_info
+
     # Setup stack pointer
     mov $stack_top, %esp
 
@@ -92,10 +96,6 @@ _start:
     lgdt gdt64_desc
 
     # Jump to 64-bit Long Mode!
-    # In GNU assembler, a long jump to a 64-bit segment is:
-    # ljmp $0x08, $start64
-    # Wait, some assemblers require ljmpl or raw bytes for compatibility.
-    # We will try standard ljmp first.
     ljmp $0x08, $start64
 
 .code64
@@ -110,6 +110,10 @@ start64:
 
     # Call our OS-Lang 64-bit kernel main
     mov $stack_top, %rsp
+
+    # Pass magic and pointer as the first two arguments to kernel_main in RDI and RSI
+    mov %edx, %edi # Argument 1 (magic)
+    mov %ebp, %esi # Argument 2 (multiboot_info addr)
 
     call kernel_main
 
