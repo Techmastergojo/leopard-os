@@ -7,15 +7,19 @@ extern "C" fn init_pmm(mbi_addr: ptr)
 extern "C" fn init_allocator()
 extern "C" fn malloc(size: int) -> ptr
 extern "C" fn free(p: ptr)
+extern "C" fn lz4_compress(src: ptr, dest: ptr, src_len: int, dest_len: int) -> int
 extern "C" fn lz4_decompress(src: ptr, dest: ptr, src_len: int, dest_len: int) -> int
+extern "C" fn init_zram()
+extern "C" fn zram_write(idx: int, page_data: ptr) -> int
+extern "C" fn zram_read(idx: int, page_data_dest: ptr) -> int
 
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
     unsafe:
         # Print a panic message in bright red (color 12)
-        print_string(2, 13, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
-        print_string(2, 14, "System halted.", 12 as u8)
+        print_string(2, 14, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
+        print_string(2, 15, "System halted.", 12 as u8)
         cli()
         halt()
 
@@ -155,15 +159,60 @@ fn kernel_main(magic: u32, addr: ptr):
     free(src)
     free(dest)
     
+    # Initialize ZRAM Dynamic Swap
+    init_zram()
+    
+    let z_page: ptr = malloc(4096)
+    let p_z: ptr[u8] = z_page as ptr[u8]
+    let mut k: int = 0
+    while k < 4096:
+        let off: int = z_page as int + k
+        let p_byte: ptr[u8] = off as ptr[u8]
+        *p_byte = 67 as u8 # 'C'
+        k = k + 1
+        
+    let w_status: int = zram_write(0, z_page)
+    
+    # Zero out page to ensure read back actually fetches from ZRAM
+    let mut z: int = 0
+    while z < 4096:
+        let off: int = z_page as int + z
+        let p_byte: ptr[u8] = off as ptr[u8]
+        *p_byte = 0 as u8
+        z = z + 1
+        
+    let r_status: int = zram_read(0, z_page)
+    
+    # Read first character of retrieved page (should be 'C' = 67)
+    let char0: u8 = *p_z
+    let offset_c1: int = z_page as int + 1
+    let p_c1: ptr[u8] = offset_c1 as ptr[u8]
+    let char1: u8 = *p_c1
+    
+    # Get compressed size
+    let zram_free_ptr_storage: int = 4198384 # 0x400FF0
+    let p_free: ptr[int] = zram_free_ptr_storage as ptr[int]
+    let free_ptr: int = *p_free
+    let comp_size: int = free_ptr - 4198400 # free_ptr - 0x401000
+    
+    print_string(2, 11, "ZRAM recovered ch0/ch1: ", 10 as u8)
+    # Print the characters as bytes to confirm
+    print_hex(26, 11, char0 as int, 10 as u8)
+    print_hex(45, 11, char1 as int, 10 as u8)
+    print_string(64, 11, "Size: ", 10 as u8)
+    print_hex(70, 11, comp_size, 10 as u8)
+    
+    free(z_page)
+    
     # Exception handling verification: trigger Divide-by-Zero
-    print_string(2, 11, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
+    print_string(2, 12, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
     
     let a: u32 = 10 as u32
     let b: u32 = 0 as u32
     let c: u32 = a / b
     
     # We should never reach here if exception interception succeeds
-    print_string(2, 12, "Error: Exception verification failed!", 12 as u8)
+    print_string(2, 13, "Error: Exception verification failed!", 12 as u8)
     
     while 1 == 1:
         halt()
