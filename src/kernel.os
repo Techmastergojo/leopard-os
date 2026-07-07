@@ -24,13 +24,20 @@ extern "C" fn cvfs_open(archive_ptr: ptr, filename: str) -> int
 extern "C" fn cvfs_read(archive_ptr: ptr, fd: int, dest_buf: ptr) -> int
 extern "C" fn cvfs_get_uncompressed_size(archive_ptr: ptr, fd: int) -> int
 
+# Phase 7 scheduler/IPC imports
+extern "C" fn init_scheduler()
+extern "C" fn create_task(entry: ptr, cr3: int, cap: int) -> int
+extern "C" fn yield_task()
+extern "C" fn ipc_send_small(sender_id: int, receiver_id: int, src_buf: ptr, dest_buf: ptr, size: int) -> int
+extern "C" fn ipc_transfer_page(sender_id: int, receiver_id: int, src_virt: int, dest_virt: int) -> int
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
     unsafe:
         # Print a panic message in bright red (color 12)
-        print_string(2, 18, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
-        print_string(2, 19, "System halted.", 12 as u8)
+        print_string(2, 23, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
+        print_string(2, 24, "System halted.", 12 as u8)
         cli()
         halt()
 
@@ -96,6 +103,63 @@ fn print_hex(col: int, row: int, val: int, color: u8):
         
         vga_offset = vga_offset + 2
         j = j + 1
+
+# Verification Task 1
+@unsafe
+fn task1_entry():
+    print_string(2, 17, "Task 1: Running, executing yield...", 11 as u8)
+    yield_task()
+    
+    # Resumed after yield! Test Copy IPC
+    print_string(2, 19, "Task 1: Testing Copy IPC...", 11 as u8)
+    let src_msg: ptr = malloc(32)
+    let src_msg_int: int = src_msg as int
+    let p_src: ptr[u8] = src_msg as ptr[u8]
+    *p_src = 83 as u8 # 'S'
+    let offset_s1: int = src_msg_int + 1
+    let p_src1: ptr[u8] = offset_s1 as ptr[u8]
+    *p_src1 = 69 as u8 # 'E'
+    let offset_s2: int = src_msg_int + 2
+    let p_src2: ptr[u8] = offset_s2 as ptr[u8]
+    *p_src2 = 67 as u8 # 'C'
+    let offset_s3: int = src_msg_int + 3
+    let p_src3: ptr[u8] = offset_s3 as ptr[u8]
+    *p_src3 = 0 as u8
+    
+    let dest_msg: ptr = malloc(32)
+    let dest_msg_int: int = dest_msg as int
+    let p_dest: ptr[u8] = dest_msg as ptr[u8]
+    *p_dest = 0 as u8
+    
+    # Send from Task 1 to Task 2
+    let status: int = ipc_send_small(1, 2, src_msg, dest_msg, 4)
+    
+    print_string(2, 20, "Task 1: IPC status: ", 11 as u8)
+    print_hex(22, 20, status, 11 as u8)
+    print_string(2, 21, "Task 1: Received buffer: ", 11 as u8)
+    print_string(26, 21, dest_msg as str, 10 as u8)
+    
+    free(src_msg)
+    free(dest_msg)
+    
+    # Final yield back to Task 2 to finalize tests
+    yield_task()
+    
+    while 1 == 1:
+        yield_task()
+
+# Verification Task 2
+@unsafe
+fn task2_entry():
+    print_string(2, 18, "Task 2: Running, yielding back to Task 1...", 13 as u8)
+    yield_task()
+    
+    # Resumed after Task 1 completes IPC tests
+    print_string(2, 22, "Task 2: Completed, yielding back to kernel...", 13 as u8)
+    yield_task()
+    
+    while 1 == 1:
+        yield_task()
 
 @unsafe
 fn kernel_main(magic: u32, addr: ptr):
@@ -219,6 +283,10 @@ fn kernel_main(magic: u32, addr: ptr):
     let mut cur_row: int = 0
     let mut scancode: u8 = 0 as u8
     let mut char_len: int = 0
+    
+    let mut cr3_val: int = 0
+    let mut t1: int = 0
+    let mut t2: int = 0
 
     # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
@@ -520,12 +588,36 @@ fn kernel_main(magic: u32, addr: ptr):
     # Phase 6 Verification: Update VGA hardware cursor position (Row 15, Col 2)
     update_cursor(2, 15)
     
-    # 5. Interactive Typing Test Loop (Replaces old static divide-by-zero crash)
-    print_string(2, 15, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
-    update_cursor(2, 16)
+    # Phase 7 Verification: Task Scheduling & IPC
+    init_scheduler()
+    print_string(2, 14, "Status: Scheduler initialized!", 10 as u8)
+    
+    let mut t1_addr: int = 0
+    asm("mov $$task1_entry, $0", out: t1_addr)
+    let mut t2_addr: int = 0
+    asm("mov $$task2_entry, $0", out: t2_addr)
+    
+    cr3_val = 0
+    asm("mov %cr3, $0", out: cr3_val)
+    
+    t1 = create_task(t1_addr as ptr, cr3_val, 15) # CAP_IPC is 4 (granted max 15)
+    t2 = create_task(t2_addr as ptr, cr3_val, 15)
+    
+    print_string(2, 15, "Scheduler: Task 1 spawned (ID: ", 10 as u8)
+    print_hex(33, 15, t1, 10 as u8)
+    print_string(52, 15, "), Task 2 (ID: ", 10 as u8)
+    print_hex(67, 15, t2, 10 as u8)
+    
+    # Switch context to Task 1 first to start the diagnostic multitasking sequence!
+    yield_task()
+    
+    # Returned back to Task 0 (kernel thread) after diagnostic flow completes!
+    # 5. Interactive Typing Test Loop
+    print_string(2, 23, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
+    update_cursor(2, 24)
     
     cur_col = 2
-    cur_row = 16
+    cur_row = 24
     scancode = 0 as u8
     char_len = 0
     kbd_buf = malloc(8)
@@ -537,11 +629,11 @@ fn kernel_main(magic: u32, addr: ptr):
         if scancode != 0 as u8:
             if scancode == 1 as u8:
                 # ESC key pressed - trigger exception!
-                print_string(2, 18, "Status: Triggering division-by-zero exception...", 14 as u8)
+                print_string(2, 16, "Status: Triggering division-by-zero exception...", 14 as u8)
                 a = 10 as u32
                 b = 0 as u32
                 c = a / b
-                print_hex(48, 18, c as int, 10 as u8)
+                print_hex(48, 16, c as int, 10 as u8)
             else:
                 char_len = scancode_to_utf8(scancode, kbd_buf)
                 if char_len > 0:
