@@ -52,7 +52,8 @@ while.body:
   %"div" = sdiv i64 %"i_val.1", 8
   store i64 %"div", i64* %"byte_offset"
   %"i_val.2" = load i64, i64* %"i"
-  store i64 %"i_val.2", i64* %"bit_offset"
+  %"and" = and i64 %"i_val.2", 7
+  store i64 %"and", i64* %"bit_offset"
   %"bitmap_base_val" = load i64, i64* %"bitmap_base"
   %"byte_offset_val" = load i64, i64* %"byte_offset"
   %"add" = add i64 %"bitmap_base_val", %"byte_offset_val"
@@ -77,8 +78,8 @@ while.body:
   store i64 %".36", i64* %"mask_int"
   %"val_int_val" = load i64, i64* %"val_int"
   %"mask_int_val" = load i64, i64* %"mask_int"
-  %"and" = and i64 %"val_int_val", %"mask_int_val"
-  store i64 %"and", i64* %"res_int"
+  %"and.1" = and i64 %"val_int_val", %"mask_int_val"
+  store i64 %"and.1", i64* %"res_int"
   %"res_int_val" = load i64, i64* %"res_int"
   %".39" = trunc i64 %"res_int_val" to i8
   store i8 %".39", i8* %"is_allocated"
@@ -131,8 +132,9 @@ entry:
   %"byte_offset" = alloca i64
   store i64 %"div.1", i64* %"byte_offset"
   %"idx_val.1" = load i64, i64* %"idx"
+  %"and" = and i64 %"idx_val.1", 7
   %"bit_offset" = alloca i64
-  store i64 %"idx_val.1", i64* %"bit_offset"
+  store i64 %"and", i64* %"bit_offset"
   %"bitmap_base_val" = load i64, i64* %"bitmap_base"
   %"byte_offset_val" = load i64, i64* %"byte_offset"
   %"add" = add i64 %"bitmap_base_val", %"byte_offset_val"
@@ -164,9 +166,9 @@ entry:
   store i64 %".20", i64* %"mask_int"
   %"val_int_val" = load i64, i64* %"val_int"
   %"mask_int_val" = load i64, i64* %"mask_int"
-  %"and" = and i64 %"val_int_val", %"mask_int_val"
+  %"and.1" = and i64 %"val_int_val", %"mask_int_val"
   %"res_int" = alloca i64
-  store i64 %"and", i64* %"res_int"
+  store i64 %"and.1", i64* %"res_int"
   %"res_int_val" = load i64, i64* %"res_int"
   %".23" = trunc i64 %"res_int_val" to i8
   %"is_allocated" = alloca i8
@@ -449,7 +451,8 @@ if.then.2:
   %"div.3" = sdiv i64 %"page_start_val.2", 8
   store i64 %"div.3", i64* %"byte_offset"
   %"page_start_val.3" = load i64, i64* %"page_start"
-  store i64 %"page_start_val.3", i64* %"bit_offset"
+  %"and.1" = and i64 %"page_start_val.3", 7
+  store i64 %"and.1", i64* %"bit_offset"
   %"bitmap_base_val.1" = load i64, i64* %"bitmap_base"
   %"byte_offset_val" = load i64, i64* %"byte_offset"
   %"add.9" = add i64 %"bitmap_base_val.1", %"byte_offset_val"
@@ -474,8 +477,8 @@ if.then.2:
   store i64 %".133", i64* %"mask_int"
   %"val_int_val" = load i64, i64* %"val_int"
   %"mask_int_val" = load i64, i64* %"mask_int"
-  %"and.1" = and i64 %"val_int_val", %"mask_int_val"
-  store i64 %"and.1", i64* %"res_int"
+  %"and.2" = and i64 %"val_int_val", %"mask_int_val"
+  store i64 %"and.2", i64* %"res_int"
   %"res_int_val" = load i64, i64* %"res_int"
   %".136" = trunc i64 %"res_int_val" to i8
   store i8 %".136", i8* %"is_allocated"
@@ -506,7 +509,8 @@ while.body.3:
   %"div.4" = sdiv i64 %"page_idx_val.1", 8
   store i64 %"div.4", i64* %"byte_offset"
   %"page_idx_val.2" = load i64, i64* %"page_idx"
-  store i64 %"page_idx_val.2", i64* %"bit_offset"
+  %"and.3" = and i64 %"page_idx_val.2", 7
+  store i64 %"and.3", i64* %"bit_offset"
   %"bitmap_base_val.2" = load i64, i64* %"bitmap_base"
   %"byte_offset_val.1" = load i64, i64* %"byte_offset"
   %"add.13" = add i64 %"bitmap_base_val.2", %"byte_offset_val.1"
@@ -557,7 +561,8 @@ while.body.4:
   %"div.5" = sdiv i64 %"page_idx2_val.1", 8
   store i64 %"div.5", i64* %"byte_offset"
   %"page_idx2_val.2" = load i64, i64* %"page_idx2"
-  store i64 %"page_idx2_val.2", i64* %"bit_offset"
+  %"and.4" = and i64 %"page_idx2_val.2", 7
+  store i64 %"and.4", i64* %"bit_offset"
   %"bitmap_base_val.3" = load i64, i64* %"bitmap_base"
   %"byte_offset_val.2" = load i64, i64* %"byte_offset"
   %"add.15" = add i64 %"bitmap_base_val.3", %"byte_offset_val.2"

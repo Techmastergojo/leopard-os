@@ -125,8 +125,8 @@ fn ipc_transfer_page(sender_id: int, receiver_id: int, src_virt: int, dest_virt:
         return 0 - 2 # Error: Receiver task not active
         
     # Virtual addresses must be page-aligned
-    let src_align: int = src_virt % 4096
-    let dest_align: int = dest_virt % 4096
+    let src_align: int = src_virt & 4095
+    let dest_align: int = dest_virt & 4095
     if src_align != 0:
         return 0 - 3
     if dest_align != 0:

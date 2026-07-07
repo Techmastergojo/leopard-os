@@ -357,11 +357,13 @@ if.then.1:
   ret i64 %"sub.1"
 if.merge.1:
   %"src_virt_val" = load i64, i64* %"src_virt.1"
+  %"and.1" = and i64 %"src_virt_val", 4095
   %"src_align" = alloca i64
-  store i64 %"src_virt_val", i64* %"src_align"
+  store i64 %"and.1", i64* %"src_align"
   %"dest_virt_val" = load i64, i64* %"dest_virt.1"
+  %"and.2" = and i64 %"dest_virt_val", 4095
   %"dest_align" = alloca i64
-  store i64 %"dest_virt_val", i64* %"dest_align"
+  store i64 %"and.2", i64* %"dest_align"
   %"src_align_val" = load i64, i64* %"src_align"
   %"neq" = icmp ne i64 %"src_align_val", 0
   br i1 %"neq", label %"if.then.2", label %"if.merge.2"

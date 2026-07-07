@@ -24,7 +24,7 @@ fn alloc_page() -> ptr:
     
     while i < max_pages:
         byte_offset = i / 8
-        bit_offset = i % 8
+        bit_offset = i & 7
         
         addr = bitmap_base + byte_offset
         p = addr as ptr[u8]
@@ -58,7 +58,7 @@ fn free_page(page_addr: ptr):
     
     let bitmap_base: int = 5242880 # 0x500000 (5MB)
     let byte_offset: int = idx / 8
-    let bit_offset: int = idx % 8
+    let bit_offset: int = idx & 7
     
     let addr: int = bitmap_base + byte_offset
     let p: ptr[u8] = addr as ptr[u8]
@@ -176,7 +176,7 @@ fn init_pmm(mbi_addr: ptr):
                 while page_start < page_end:
                     if page_start < max_pages:
                         byte_offset = page_start / 8
-                        bit_offset = page_start % 8
+                        bit_offset = page_start & 7
                         
                         addr = bitmap_base + byte_offset
                         p = addr as ptr[u8]
@@ -204,7 +204,7 @@ fn init_pmm(mbi_addr: ptr):
     
     while page_idx < 256:
         byte_offset = page_idx / 8
-        bit_offset = page_idx % 8
+        bit_offset = page_idx & 7
         
         addr = bitmap_base + byte_offset
         p = addr as ptr[u8]
@@ -226,7 +226,7 @@ fn init_pmm(mbi_addr: ptr):
     
     while page_idx2 < k_page_end:
         byte_offset = page_idx2 / 8
-        bit_offset = page_idx2 % 8
+        bit_offset = page_idx2 & 7
         
         addr = bitmap_base + byte_offset
         p = addr as ptr[u8]

@@ -203,7 +203,7 @@ fn yield_task():
     
     while i < 16:
         temp_next = next_idx + 1
-        next_idx = temp_next % 16
+        next_idx = temp_next & 15
         
         state = get_task_state(next_idx)
         if state == 1: # Ready
