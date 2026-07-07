@@ -75,11 +75,13 @@ entry:
   %".12" = load i8, i8* %"p_val"
   %"val" = alloca i8
   store i8 %".12", i8* %"val"
+  %"next_addr" = alloca i64
+  store i64 0, i64* %"next_addr"
   br label %"while.cond"
 while.cond:
   %"val_val" = load i8, i8* %"val"
-  %".15" = zext i8 %"val_val" to i64
-  %"neq" = icmp ne i64 %".15", 0
+  %".16" = zext i8 %"val_val" to i64
+  %"neq" = icmp ne i64 %".16", 0
   br i1 %"neq", label %"while.body", label %"while.end"
 while.body:
   %"current_col_val" = load i64, i64* %"current_col"
@@ -88,19 +90,18 @@ while.body:
   %"color_val" = load i8, i8* %"color.1"
   call void @"print_char"(i64 %"current_col_val", i64 %"row_val", i8 %"val_val.1", i8 %"color_val")
   %"p_val.1" = load i8*, i8** %"p"
-  %".18" = ptrtoint i8* %"p_val.1" to i64
-  %"add" = add i64 %".18", 1
-  %"next_addr" = alloca i64
+  %".19" = ptrtoint i8* %"p_val.1" to i64
+  %"add" = add i64 %".19", 1
   store i64 %"add", i64* %"next_addr"
   %"next_addr_val" = load i64, i64* %"next_addr"
-  %".20" = inttoptr i64 %"next_addr_val" to i8*
-  store i8* %".20", i8** %"p"
+  %".21" = inttoptr i64 %"next_addr_val" to i8*
+  store i8* %".21", i8** %"p"
   %"current_col_val.1" = load i64, i64* %"current_col"
   %"add.1" = add i64 %"current_col_val.1", 1
   store i64 %"add.1", i64* %"current_col"
   %"p_val.2" = load i8*, i8** %"p"
-  %".23" = load i8, i8* %"p_val.2"
-  store i8 %".23", i8* %"val"
+  %".24" = load i8, i8* %"p_val.2"
+  store i8 %".24", i8* %"val"
   br label %"while.cond"
 while.end:
   ret void
@@ -115,6 +116,18 @@ entry:
   store i64 753664, i64* %"vga_base"
   %"i" = alloca i64
   store i64 0, i64* %"i"
+  %"offset" = alloca i64
+  store i64 0, i64* %"offset"
+  %"char_addr" = alloca i64
+  store i64 0, i64* %"char_addr"
+  %"color_addr" = alloca i64
+  store i64 0, i64* %"color_addr"
+  %".9" = inttoptr i64 0 to i8*
+  %"char_ptr" = alloca i8*
+  store i8* %".9", i8** %"char_ptr"
+  %".11" = inttoptr i64 0 to i8*
+  %"color_ptr" = alloca i8*
+  store i8* %".11", i8** %"color_ptr"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -123,28 +136,23 @@ while.cond:
 while.body:
   %"i_val.1" = load i64, i64* %"i"
   %"mul" = mul i64 %"i_val.1", 2
-  %"offset" = alloca i64
   store i64 %"mul", i64* %"offset"
   %"vga_base_val" = load i64, i64* %"vga_base"
   %"offset_val" = load i64, i64* %"offset"
   %"add" = add i64 %"vga_base_val", %"offset_val"
-  %"char_addr" = alloca i64
   store i64 %"add", i64* %"char_addr"
   %"char_addr_val" = load i64, i64* %"char_addr"
   %"add.1" = add i64 %"char_addr_val", 1
-  %"color_addr" = alloca i64
   store i64 %"add.1", i64* %"color_addr"
   %"char_addr_val.1" = load i64, i64* %"char_addr"
-  %".11" = inttoptr i64 %"char_addr_val.1" to i8*
-  %"char_ptr" = alloca i8*
-  store i8* %".11", i8** %"char_ptr"
+  %".18" = inttoptr i64 %"char_addr_val.1" to i8*
+  store i8* %".18", i8** %"char_ptr"
   %"color_addr_val" = load i64, i64* %"color_addr"
-  %".13" = inttoptr i64 %"color_addr_val" to i8*
-  %"color_ptr" = alloca i8*
-  store i8* %".13", i8** %"color_ptr"
+  %".20" = inttoptr i64 %"color_addr_val" to i8*
+  store i8* %".20", i8** %"color_ptr"
   %"char_ptr_val" = load i8*, i8** %"char_ptr"
-  %".15" = trunc i64 32 to i8
-  store i8 %".15", i8* %"char_ptr_val"
+  %".22" = trunc i64 32 to i8
+  store i8 %".22", i8* %"char_ptr_val"
   %"color_val" = load i8, i8* %"color.1"
   %"color_ptr_val" = load i8*, i8** %"color_ptr"
   store i8 %"color_val", i8* %"color_ptr_val"

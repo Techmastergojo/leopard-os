@@ -223,6 +223,11 @@ entry:
   store i64 %".6", i64* %"layout_base"
   %"i" = alloca i64
   store i64 0, i64* %"i"
+  %"cell_addr" = alloca i64
+  store i64 0, i64* %"cell_addr"
+  %".10" = inttoptr i64 0 to i8*
+  %"p_cell" = alloca i8*
+  store i8* %".10", i8** %"p_cell"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -232,420 +237,418 @@ while.body:
   %"layout_base_val" = load i64, i64* %"layout_base"
   %"i_val.1" = load i64, i64* %"i"
   %"add" = add i64 %"layout_base_val", %"i_val.1"
-  %"cell_addr" = alloca i64
   store i64 %"add", i64* %"cell_addr"
   %"cell_addr_val" = load i64, i64* %"cell_addr"
-  %".12" = inttoptr i64 %"cell_addr_val" to i8*
-  %"p_cell" = alloca i8*
-  store i8* %".12", i8** %"p_cell"
-  %".14" = trunc i64 0 to i8
+  %".15" = inttoptr i64 %"cell_addr_val" to i8*
+  store i8* %".15", i8** %"p_cell"
+  %".17" = trunc i64 0 to i8
   %"p_cell_val" = load i8*, i8** %"p_cell"
-  store i8 %".14", i8* %"p_cell_val"
+  store i8 %".17", i8* %"p_cell_val"
   %"i_val.2" = load i64, i64* %"i"
   %"add.1" = add i64 %"i_val.2", 1
   store i64 %"add.1", i64* %"i"
   br label %"while.cond"
 while.end:
-  %".18" = trunc i64 57 to i8
-  %".19" = trunc i64 32 to i8
-  %".20" = trunc i64 0 to i8
-  %".21" = trunc i64 0 to i8
-  %".22" = trunc i64 1 to i8
-  %".23" = trunc i64 32 to i8
+  %".21" = trunc i64 57 to i8
+  %".22" = trunc i64 32 to i8
+  %".23" = trunc i64 0 to i8
   %".24" = trunc i64 0 to i8
-  %".25" = trunc i64 0 to i8
-  %".26" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".18", i8 %".19", i8 %".20", i8 %".21", i8 %".22", i8 %".23", i8 %".24", i8 %".25", i8 %".26")
-  %".28" = trunc i64 28 to i8
-  %".29" = trunc i64 10 to i8
-  %".30" = trunc i64 0 to i8
-  %".31" = trunc i64 0 to i8
-  %".32" = trunc i64 1 to i8
-  %".33" = trunc i64 10 to i8
+  %".25" = trunc i64 1 to i8
+  %".26" = trunc i64 32 to i8
+  %".27" = trunc i64 0 to i8
+  %".28" = trunc i64 0 to i8
+  %".29" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".21", i8 %".22", i8 %".23", i8 %".24", i8 %".25", i8 %".26", i8 %".27", i8 %".28", i8 %".29")
+  %".31" = trunc i64 28 to i8
+  %".32" = trunc i64 10 to i8
+  %".33" = trunc i64 0 to i8
   %".34" = trunc i64 0 to i8
-  %".35" = trunc i64 0 to i8
-  %".36" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".28", i8 %".29", i8 %".30", i8 %".31", i8 %".32", i8 %".33", i8 %".34", i8 %".35", i8 %".36")
-  %".38" = trunc i64 14 to i8
-  %".39" = trunc i64 8 to i8
-  %".40" = trunc i64 0 to i8
-  %".41" = trunc i64 0 to i8
-  %".42" = trunc i64 1 to i8
-  %".43" = trunc i64 8 to i8
+  %".35" = trunc i64 1 to i8
+  %".36" = trunc i64 10 to i8
+  %".37" = trunc i64 0 to i8
+  %".38" = trunc i64 0 to i8
+  %".39" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".31", i8 %".32", i8 %".33", i8 %".34", i8 %".35", i8 %".36", i8 %".37", i8 %".38", i8 %".39")
+  %".41" = trunc i64 14 to i8
+  %".42" = trunc i64 8 to i8
+  %".43" = trunc i64 0 to i8
   %".44" = trunc i64 0 to i8
-  %".45" = trunc i64 0 to i8
-  %".46" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".38", i8 %".39", i8 %".40", i8 %".41", i8 %".42", i8 %".43", i8 %".44", i8 %".45", i8 %".46")
-  %".48" = trunc i64 2 to i8
-  %".49" = trunc i64 49 to i8
-  %".50" = trunc i64 0 to i8
-  %".51" = trunc i64 0 to i8
-  %".52" = trunc i64 1 to i8
-  %".53" = trunc i64 33 to i8
+  %".45" = trunc i64 1 to i8
+  %".46" = trunc i64 8 to i8
+  %".47" = trunc i64 0 to i8
+  %".48" = trunc i64 0 to i8
+  %".49" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".41", i8 %".42", i8 %".43", i8 %".44", i8 %".45", i8 %".46", i8 %".47", i8 %".48", i8 %".49")
+  %".51" = trunc i64 2 to i8
+  %".52" = trunc i64 49 to i8
+  %".53" = trunc i64 0 to i8
   %".54" = trunc i64 0 to i8
-  %".55" = trunc i64 0 to i8
-  %".56" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".48", i8 %".49", i8 %".50", i8 %".51", i8 %".52", i8 %".53", i8 %".54", i8 %".55", i8 %".56")
-  %".58" = trunc i64 3 to i8
-  %".59" = trunc i64 50 to i8
-  %".60" = trunc i64 0 to i8
-  %".61" = trunc i64 0 to i8
-  %".62" = trunc i64 1 to i8
-  %".63" = trunc i64 64 to i8
+  %".55" = trunc i64 1 to i8
+  %".56" = trunc i64 33 to i8
+  %".57" = trunc i64 0 to i8
+  %".58" = trunc i64 0 to i8
+  %".59" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".51", i8 %".52", i8 %".53", i8 %".54", i8 %".55", i8 %".56", i8 %".57", i8 %".58", i8 %".59")
+  %".61" = trunc i64 3 to i8
+  %".62" = trunc i64 50 to i8
+  %".63" = trunc i64 0 to i8
   %".64" = trunc i64 0 to i8
-  %".65" = trunc i64 0 to i8
-  %".66" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".58", i8 %".59", i8 %".60", i8 %".61", i8 %".62", i8 %".63", i8 %".64", i8 %".65", i8 %".66")
-  %".68" = trunc i64 4 to i8
-  %".69" = trunc i64 51 to i8
-  %".70" = trunc i64 0 to i8
-  %".71" = trunc i64 0 to i8
-  %".72" = trunc i64 1 to i8
-  %".73" = trunc i64 35 to i8
+  %".65" = trunc i64 1 to i8
+  %".66" = trunc i64 64 to i8
+  %".67" = trunc i64 0 to i8
+  %".68" = trunc i64 0 to i8
+  %".69" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".61", i8 %".62", i8 %".63", i8 %".64", i8 %".65", i8 %".66", i8 %".67", i8 %".68", i8 %".69")
+  %".71" = trunc i64 4 to i8
+  %".72" = trunc i64 51 to i8
+  %".73" = trunc i64 0 to i8
   %".74" = trunc i64 0 to i8
-  %".75" = trunc i64 0 to i8
-  %".76" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".68", i8 %".69", i8 %".70", i8 %".71", i8 %".72", i8 %".73", i8 %".74", i8 %".75", i8 %".76")
-  %".78" = trunc i64 5 to i8
-  %".79" = trunc i64 52 to i8
-  %".80" = trunc i64 0 to i8
-  %".81" = trunc i64 0 to i8
-  %".82" = trunc i64 1 to i8
-  %".83" = trunc i64 36 to i8
+  %".75" = trunc i64 1 to i8
+  %".76" = trunc i64 35 to i8
+  %".77" = trunc i64 0 to i8
+  %".78" = trunc i64 0 to i8
+  %".79" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".71", i8 %".72", i8 %".73", i8 %".74", i8 %".75", i8 %".76", i8 %".77", i8 %".78", i8 %".79")
+  %".81" = trunc i64 5 to i8
+  %".82" = trunc i64 52 to i8
+  %".83" = trunc i64 0 to i8
   %".84" = trunc i64 0 to i8
-  %".85" = trunc i64 0 to i8
-  %".86" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".78", i8 %".79", i8 %".80", i8 %".81", i8 %".82", i8 %".83", i8 %".84", i8 %".85", i8 %".86")
-  %".88" = trunc i64 6 to i8
-  %".89" = trunc i64 53 to i8
-  %".90" = trunc i64 0 to i8
-  %".91" = trunc i64 0 to i8
-  %".92" = trunc i64 1 to i8
-  %".93" = trunc i64 37 to i8
+  %".85" = trunc i64 1 to i8
+  %".86" = trunc i64 36 to i8
+  %".87" = trunc i64 0 to i8
+  %".88" = trunc i64 0 to i8
+  %".89" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".81", i8 %".82", i8 %".83", i8 %".84", i8 %".85", i8 %".86", i8 %".87", i8 %".88", i8 %".89")
+  %".91" = trunc i64 6 to i8
+  %".92" = trunc i64 53 to i8
+  %".93" = trunc i64 0 to i8
   %".94" = trunc i64 0 to i8
-  %".95" = trunc i64 0 to i8
-  %".96" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".88", i8 %".89", i8 %".90", i8 %".91", i8 %".92", i8 %".93", i8 %".94", i8 %".95", i8 %".96")
-  %".98" = trunc i64 7 to i8
-  %".99" = trunc i64 54 to i8
-  %".100" = trunc i64 0 to i8
-  %".101" = trunc i64 0 to i8
-  %".102" = trunc i64 1 to i8
-  %".103" = trunc i64 94 to i8
+  %".95" = trunc i64 1 to i8
+  %".96" = trunc i64 37 to i8
+  %".97" = trunc i64 0 to i8
+  %".98" = trunc i64 0 to i8
+  %".99" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".91", i8 %".92", i8 %".93", i8 %".94", i8 %".95", i8 %".96", i8 %".97", i8 %".98", i8 %".99")
+  %".101" = trunc i64 7 to i8
+  %".102" = trunc i64 54 to i8
+  %".103" = trunc i64 0 to i8
   %".104" = trunc i64 0 to i8
-  %".105" = trunc i64 0 to i8
-  %".106" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".98", i8 %".99", i8 %".100", i8 %".101", i8 %".102", i8 %".103", i8 %".104", i8 %".105", i8 %".106")
-  %".108" = trunc i64 8 to i8
-  %".109" = trunc i64 55 to i8
-  %".110" = trunc i64 0 to i8
-  %".111" = trunc i64 0 to i8
-  %".112" = trunc i64 1 to i8
-  %".113" = trunc i64 38 to i8
+  %".105" = trunc i64 1 to i8
+  %".106" = trunc i64 94 to i8
+  %".107" = trunc i64 0 to i8
+  %".108" = trunc i64 0 to i8
+  %".109" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".101", i8 %".102", i8 %".103", i8 %".104", i8 %".105", i8 %".106", i8 %".107", i8 %".108", i8 %".109")
+  %".111" = trunc i64 8 to i8
+  %".112" = trunc i64 55 to i8
+  %".113" = trunc i64 0 to i8
   %".114" = trunc i64 0 to i8
-  %".115" = trunc i64 0 to i8
-  %".116" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".108", i8 %".109", i8 %".110", i8 %".111", i8 %".112", i8 %".113", i8 %".114", i8 %".115", i8 %".116")
-  %".118" = trunc i64 9 to i8
-  %".119" = trunc i64 56 to i8
-  %".120" = trunc i64 0 to i8
-  %".121" = trunc i64 0 to i8
-  %".122" = trunc i64 1 to i8
-  %".123" = trunc i64 42 to i8
+  %".115" = trunc i64 1 to i8
+  %".116" = trunc i64 38 to i8
+  %".117" = trunc i64 0 to i8
+  %".118" = trunc i64 0 to i8
+  %".119" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".111", i8 %".112", i8 %".113", i8 %".114", i8 %".115", i8 %".116", i8 %".117", i8 %".118", i8 %".119")
+  %".121" = trunc i64 9 to i8
+  %".122" = trunc i64 56 to i8
+  %".123" = trunc i64 0 to i8
   %".124" = trunc i64 0 to i8
-  %".125" = trunc i64 0 to i8
-  %".126" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".118", i8 %".119", i8 %".120", i8 %".121", i8 %".122", i8 %".123", i8 %".124", i8 %".125", i8 %".126")
-  %".128" = trunc i64 10 to i8
-  %".129" = trunc i64 57 to i8
-  %".130" = trunc i64 0 to i8
-  %".131" = trunc i64 0 to i8
-  %".132" = trunc i64 1 to i8
-  %".133" = trunc i64 40 to i8
+  %".125" = trunc i64 1 to i8
+  %".126" = trunc i64 42 to i8
+  %".127" = trunc i64 0 to i8
+  %".128" = trunc i64 0 to i8
+  %".129" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".121", i8 %".122", i8 %".123", i8 %".124", i8 %".125", i8 %".126", i8 %".127", i8 %".128", i8 %".129")
+  %".131" = trunc i64 10 to i8
+  %".132" = trunc i64 57 to i8
+  %".133" = trunc i64 0 to i8
   %".134" = trunc i64 0 to i8
-  %".135" = trunc i64 0 to i8
-  %".136" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".128", i8 %".129", i8 %".130", i8 %".131", i8 %".132", i8 %".133", i8 %".134", i8 %".135", i8 %".136")
-  %".138" = trunc i64 11 to i8
-  %".139" = trunc i64 48 to i8
-  %".140" = trunc i64 0 to i8
-  %".141" = trunc i64 0 to i8
-  %".142" = trunc i64 1 to i8
-  %".143" = trunc i64 41 to i8
+  %".135" = trunc i64 1 to i8
+  %".136" = trunc i64 40 to i8
+  %".137" = trunc i64 0 to i8
+  %".138" = trunc i64 0 to i8
+  %".139" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".131", i8 %".132", i8 %".133", i8 %".134", i8 %".135", i8 %".136", i8 %".137", i8 %".138", i8 %".139")
+  %".141" = trunc i64 11 to i8
+  %".142" = trunc i64 48 to i8
+  %".143" = trunc i64 0 to i8
   %".144" = trunc i64 0 to i8
-  %".145" = trunc i64 0 to i8
-  %".146" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".138", i8 %".139", i8 %".140", i8 %".141", i8 %".142", i8 %".143", i8 %".144", i8 %".145", i8 %".146")
-  %".148" = trunc i64 16 to i8
-  %".149" = trunc i64 113 to i8
-  %".150" = trunc i64 0 to i8
-  %".151" = trunc i64 0 to i8
-  %".152" = trunc i64 1 to i8
-  %".153" = trunc i64 81 to i8
+  %".145" = trunc i64 1 to i8
+  %".146" = trunc i64 41 to i8
+  %".147" = trunc i64 0 to i8
+  %".148" = trunc i64 0 to i8
+  %".149" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".141", i8 %".142", i8 %".143", i8 %".144", i8 %".145", i8 %".146", i8 %".147", i8 %".148", i8 %".149")
+  %".151" = trunc i64 16 to i8
+  %".152" = trunc i64 113 to i8
+  %".153" = trunc i64 0 to i8
   %".154" = trunc i64 0 to i8
-  %".155" = trunc i64 0 to i8
-  %".156" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".148", i8 %".149", i8 %".150", i8 %".151", i8 %".152", i8 %".153", i8 %".154", i8 %".155", i8 %".156")
-  %".158" = trunc i64 17 to i8
-  %".159" = trunc i64 119 to i8
-  %".160" = trunc i64 0 to i8
-  %".161" = trunc i64 0 to i8
-  %".162" = trunc i64 1 to i8
-  %".163" = trunc i64 87 to i8
+  %".155" = trunc i64 1 to i8
+  %".156" = trunc i64 81 to i8
+  %".157" = trunc i64 0 to i8
+  %".158" = trunc i64 0 to i8
+  %".159" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".151", i8 %".152", i8 %".153", i8 %".154", i8 %".155", i8 %".156", i8 %".157", i8 %".158", i8 %".159")
+  %".161" = trunc i64 17 to i8
+  %".162" = trunc i64 119 to i8
+  %".163" = trunc i64 0 to i8
   %".164" = trunc i64 0 to i8
-  %".165" = trunc i64 0 to i8
-  %".166" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".158", i8 %".159", i8 %".160", i8 %".161", i8 %".162", i8 %".163", i8 %".164", i8 %".165", i8 %".166")
-  %".168" = trunc i64 18 to i8
-  %".169" = trunc i64 101 to i8
-  %".170" = trunc i64 0 to i8
-  %".171" = trunc i64 0 to i8
-  %".172" = trunc i64 1 to i8
-  %".173" = trunc i64 69 to i8
+  %".165" = trunc i64 1 to i8
+  %".166" = trunc i64 87 to i8
+  %".167" = trunc i64 0 to i8
+  %".168" = trunc i64 0 to i8
+  %".169" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".161", i8 %".162", i8 %".163", i8 %".164", i8 %".165", i8 %".166", i8 %".167", i8 %".168", i8 %".169")
+  %".171" = trunc i64 18 to i8
+  %".172" = trunc i64 101 to i8
+  %".173" = trunc i64 0 to i8
   %".174" = trunc i64 0 to i8
-  %".175" = trunc i64 0 to i8
-  %".176" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".168", i8 %".169", i8 %".170", i8 %".171", i8 %".172", i8 %".173", i8 %".174", i8 %".175", i8 %".176")
-  %".178" = trunc i64 19 to i8
-  %".179" = trunc i64 114 to i8
-  %".180" = trunc i64 0 to i8
-  %".181" = trunc i64 0 to i8
-  %".182" = trunc i64 1 to i8
-  %".183" = trunc i64 82 to i8
+  %".175" = trunc i64 1 to i8
+  %".176" = trunc i64 69 to i8
+  %".177" = trunc i64 0 to i8
+  %".178" = trunc i64 0 to i8
+  %".179" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".171", i8 %".172", i8 %".173", i8 %".174", i8 %".175", i8 %".176", i8 %".177", i8 %".178", i8 %".179")
+  %".181" = trunc i64 19 to i8
+  %".182" = trunc i64 114 to i8
+  %".183" = trunc i64 0 to i8
   %".184" = trunc i64 0 to i8
-  %".185" = trunc i64 0 to i8
-  %".186" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".178", i8 %".179", i8 %".180", i8 %".181", i8 %".182", i8 %".183", i8 %".184", i8 %".185", i8 %".186")
-  %".188" = trunc i64 20 to i8
-  %".189" = trunc i64 116 to i8
-  %".190" = trunc i64 0 to i8
-  %".191" = trunc i64 0 to i8
-  %".192" = trunc i64 1 to i8
-  %".193" = trunc i64 84 to i8
+  %".185" = trunc i64 1 to i8
+  %".186" = trunc i64 82 to i8
+  %".187" = trunc i64 0 to i8
+  %".188" = trunc i64 0 to i8
+  %".189" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".181", i8 %".182", i8 %".183", i8 %".184", i8 %".185", i8 %".186", i8 %".187", i8 %".188", i8 %".189")
+  %".191" = trunc i64 20 to i8
+  %".192" = trunc i64 116 to i8
+  %".193" = trunc i64 0 to i8
   %".194" = trunc i64 0 to i8
-  %".195" = trunc i64 0 to i8
-  %".196" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".188", i8 %".189", i8 %".190", i8 %".191", i8 %".192", i8 %".193", i8 %".194", i8 %".195", i8 %".196")
-  %".198" = trunc i64 21 to i8
-  %".199" = trunc i64 121 to i8
-  %".200" = trunc i64 0 to i8
-  %".201" = trunc i64 0 to i8
-  %".202" = trunc i64 1 to i8
-  %".203" = trunc i64 89 to i8
+  %".195" = trunc i64 1 to i8
+  %".196" = trunc i64 84 to i8
+  %".197" = trunc i64 0 to i8
+  %".198" = trunc i64 0 to i8
+  %".199" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".191", i8 %".192", i8 %".193", i8 %".194", i8 %".195", i8 %".196", i8 %".197", i8 %".198", i8 %".199")
+  %".201" = trunc i64 21 to i8
+  %".202" = trunc i64 121 to i8
+  %".203" = trunc i64 0 to i8
   %".204" = trunc i64 0 to i8
-  %".205" = trunc i64 0 to i8
-  %".206" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".198", i8 %".199", i8 %".200", i8 %".201", i8 %".202", i8 %".203", i8 %".204", i8 %".205", i8 %".206")
-  %".208" = trunc i64 22 to i8
-  %".209" = trunc i64 117 to i8
-  %".210" = trunc i64 0 to i8
-  %".211" = trunc i64 0 to i8
-  %".212" = trunc i64 1 to i8
-  %".213" = trunc i64 85 to i8
+  %".205" = trunc i64 1 to i8
+  %".206" = trunc i64 89 to i8
+  %".207" = trunc i64 0 to i8
+  %".208" = trunc i64 0 to i8
+  %".209" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".201", i8 %".202", i8 %".203", i8 %".204", i8 %".205", i8 %".206", i8 %".207", i8 %".208", i8 %".209")
+  %".211" = trunc i64 22 to i8
+  %".212" = trunc i64 117 to i8
+  %".213" = trunc i64 0 to i8
   %".214" = trunc i64 0 to i8
-  %".215" = trunc i64 0 to i8
-  %".216" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".208", i8 %".209", i8 %".210", i8 %".211", i8 %".212", i8 %".213", i8 %".214", i8 %".215", i8 %".216")
-  %".218" = trunc i64 23 to i8
-  %".219" = trunc i64 105 to i8
-  %".220" = trunc i64 0 to i8
-  %".221" = trunc i64 0 to i8
-  %".222" = trunc i64 1 to i8
-  %".223" = trunc i64 73 to i8
+  %".215" = trunc i64 1 to i8
+  %".216" = trunc i64 85 to i8
+  %".217" = trunc i64 0 to i8
+  %".218" = trunc i64 0 to i8
+  %".219" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".211", i8 %".212", i8 %".213", i8 %".214", i8 %".215", i8 %".216", i8 %".217", i8 %".218", i8 %".219")
+  %".221" = trunc i64 23 to i8
+  %".222" = trunc i64 105 to i8
+  %".223" = trunc i64 0 to i8
   %".224" = trunc i64 0 to i8
-  %".225" = trunc i64 0 to i8
-  %".226" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".218", i8 %".219", i8 %".220", i8 %".221", i8 %".222", i8 %".223", i8 %".224", i8 %".225", i8 %".226")
-  %".228" = trunc i64 24 to i8
-  %".229" = trunc i64 111 to i8
-  %".230" = trunc i64 0 to i8
-  %".231" = trunc i64 0 to i8
-  %".232" = trunc i64 1 to i8
-  %".233" = trunc i64 79 to i8
+  %".225" = trunc i64 1 to i8
+  %".226" = trunc i64 73 to i8
+  %".227" = trunc i64 0 to i8
+  %".228" = trunc i64 0 to i8
+  %".229" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".221", i8 %".222", i8 %".223", i8 %".224", i8 %".225", i8 %".226", i8 %".227", i8 %".228", i8 %".229")
+  %".231" = trunc i64 24 to i8
+  %".232" = trunc i64 111 to i8
+  %".233" = trunc i64 0 to i8
   %".234" = trunc i64 0 to i8
-  %".235" = trunc i64 0 to i8
-  %".236" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".228", i8 %".229", i8 %".230", i8 %".231", i8 %".232", i8 %".233", i8 %".234", i8 %".235", i8 %".236")
-  %".238" = trunc i64 25 to i8
-  %".239" = trunc i64 112 to i8
-  %".240" = trunc i64 0 to i8
-  %".241" = trunc i64 0 to i8
-  %".242" = trunc i64 1 to i8
-  %".243" = trunc i64 80 to i8
+  %".235" = trunc i64 1 to i8
+  %".236" = trunc i64 79 to i8
+  %".237" = trunc i64 0 to i8
+  %".238" = trunc i64 0 to i8
+  %".239" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".231", i8 %".232", i8 %".233", i8 %".234", i8 %".235", i8 %".236", i8 %".237", i8 %".238", i8 %".239")
+  %".241" = trunc i64 25 to i8
+  %".242" = trunc i64 112 to i8
+  %".243" = trunc i64 0 to i8
   %".244" = trunc i64 0 to i8
-  %".245" = trunc i64 0 to i8
-  %".246" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".238", i8 %".239", i8 %".240", i8 %".241", i8 %".242", i8 %".243", i8 %".244", i8 %".245", i8 %".246")
-  %".248" = trunc i64 30 to i8
-  %".249" = trunc i64 97 to i8
-  %".250" = trunc i64 0 to i8
-  %".251" = trunc i64 0 to i8
-  %".252" = trunc i64 1 to i8
-  %".253" = trunc i64 65 to i8
+  %".245" = trunc i64 1 to i8
+  %".246" = trunc i64 80 to i8
+  %".247" = trunc i64 0 to i8
+  %".248" = trunc i64 0 to i8
+  %".249" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".241", i8 %".242", i8 %".243", i8 %".244", i8 %".245", i8 %".246", i8 %".247", i8 %".248", i8 %".249")
+  %".251" = trunc i64 30 to i8
+  %".252" = trunc i64 97 to i8
+  %".253" = trunc i64 0 to i8
   %".254" = trunc i64 0 to i8
-  %".255" = trunc i64 0 to i8
-  %".256" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".248", i8 %".249", i8 %".250", i8 %".251", i8 %".252", i8 %".253", i8 %".254", i8 %".255", i8 %".256")
-  %".258" = trunc i64 31 to i8
-  %".259" = trunc i64 115 to i8
-  %".260" = trunc i64 0 to i8
-  %".261" = trunc i64 0 to i8
-  %".262" = trunc i64 1 to i8
-  %".263" = trunc i64 83 to i8
+  %".255" = trunc i64 1 to i8
+  %".256" = trunc i64 65 to i8
+  %".257" = trunc i64 0 to i8
+  %".258" = trunc i64 0 to i8
+  %".259" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".251", i8 %".252", i8 %".253", i8 %".254", i8 %".255", i8 %".256", i8 %".257", i8 %".258", i8 %".259")
+  %".261" = trunc i64 31 to i8
+  %".262" = trunc i64 115 to i8
+  %".263" = trunc i64 0 to i8
   %".264" = trunc i64 0 to i8
-  %".265" = trunc i64 0 to i8
-  %".266" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".258", i8 %".259", i8 %".260", i8 %".261", i8 %".262", i8 %".263", i8 %".264", i8 %".265", i8 %".266")
-  %".268" = trunc i64 32 to i8
-  %".269" = trunc i64 100 to i8
-  %".270" = trunc i64 0 to i8
-  %".271" = trunc i64 0 to i8
-  %".272" = trunc i64 1 to i8
-  %".273" = trunc i64 68 to i8
+  %".265" = trunc i64 1 to i8
+  %".266" = trunc i64 83 to i8
+  %".267" = trunc i64 0 to i8
+  %".268" = trunc i64 0 to i8
+  %".269" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".261", i8 %".262", i8 %".263", i8 %".264", i8 %".265", i8 %".266", i8 %".267", i8 %".268", i8 %".269")
+  %".271" = trunc i64 32 to i8
+  %".272" = trunc i64 100 to i8
+  %".273" = trunc i64 0 to i8
   %".274" = trunc i64 0 to i8
-  %".275" = trunc i64 0 to i8
-  %".276" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".268", i8 %".269", i8 %".270", i8 %".271", i8 %".272", i8 %".273", i8 %".274", i8 %".275", i8 %".276")
-  %".278" = trunc i64 33 to i8
-  %".279" = trunc i64 102 to i8
-  %".280" = trunc i64 0 to i8
-  %".281" = trunc i64 0 to i8
-  %".282" = trunc i64 1 to i8
-  %".283" = trunc i64 70 to i8
+  %".275" = trunc i64 1 to i8
+  %".276" = trunc i64 68 to i8
+  %".277" = trunc i64 0 to i8
+  %".278" = trunc i64 0 to i8
+  %".279" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".271", i8 %".272", i8 %".273", i8 %".274", i8 %".275", i8 %".276", i8 %".277", i8 %".278", i8 %".279")
+  %".281" = trunc i64 33 to i8
+  %".282" = trunc i64 102 to i8
+  %".283" = trunc i64 0 to i8
   %".284" = trunc i64 0 to i8
-  %".285" = trunc i64 0 to i8
-  %".286" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".278", i8 %".279", i8 %".280", i8 %".281", i8 %".282", i8 %".283", i8 %".284", i8 %".285", i8 %".286")
-  %".288" = trunc i64 34 to i8
-  %".289" = trunc i64 103 to i8
-  %".290" = trunc i64 0 to i8
-  %".291" = trunc i64 0 to i8
-  %".292" = trunc i64 1 to i8
-  %".293" = trunc i64 71 to i8
+  %".285" = trunc i64 1 to i8
+  %".286" = trunc i64 70 to i8
+  %".287" = trunc i64 0 to i8
+  %".288" = trunc i64 0 to i8
+  %".289" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".281", i8 %".282", i8 %".283", i8 %".284", i8 %".285", i8 %".286", i8 %".287", i8 %".288", i8 %".289")
+  %".291" = trunc i64 34 to i8
+  %".292" = trunc i64 103 to i8
+  %".293" = trunc i64 0 to i8
   %".294" = trunc i64 0 to i8
-  %".295" = trunc i64 0 to i8
-  %".296" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".288", i8 %".289", i8 %".290", i8 %".291", i8 %".292", i8 %".293", i8 %".294", i8 %".295", i8 %".296")
-  %".298" = trunc i64 35 to i8
-  %".299" = trunc i64 104 to i8
-  %".300" = trunc i64 0 to i8
-  %".301" = trunc i64 0 to i8
-  %".302" = trunc i64 1 to i8
-  %".303" = trunc i64 72 to i8
+  %".295" = trunc i64 1 to i8
+  %".296" = trunc i64 71 to i8
+  %".297" = trunc i64 0 to i8
+  %".298" = trunc i64 0 to i8
+  %".299" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".291", i8 %".292", i8 %".293", i8 %".294", i8 %".295", i8 %".296", i8 %".297", i8 %".298", i8 %".299")
+  %".301" = trunc i64 35 to i8
+  %".302" = trunc i64 104 to i8
+  %".303" = trunc i64 0 to i8
   %".304" = trunc i64 0 to i8
-  %".305" = trunc i64 0 to i8
-  %".306" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".298", i8 %".299", i8 %".300", i8 %".301", i8 %".302", i8 %".303", i8 %".304", i8 %".305", i8 %".306")
-  %".308" = trunc i64 36 to i8
-  %".309" = trunc i64 106 to i8
-  %".310" = trunc i64 0 to i8
-  %".311" = trunc i64 0 to i8
-  %".312" = trunc i64 1 to i8
-  %".313" = trunc i64 74 to i8
+  %".305" = trunc i64 1 to i8
+  %".306" = trunc i64 72 to i8
+  %".307" = trunc i64 0 to i8
+  %".308" = trunc i64 0 to i8
+  %".309" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".301", i8 %".302", i8 %".303", i8 %".304", i8 %".305", i8 %".306", i8 %".307", i8 %".308", i8 %".309")
+  %".311" = trunc i64 36 to i8
+  %".312" = trunc i64 106 to i8
+  %".313" = trunc i64 0 to i8
   %".314" = trunc i64 0 to i8
-  %".315" = trunc i64 0 to i8
-  %".316" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".308", i8 %".309", i8 %".310", i8 %".311", i8 %".312", i8 %".313", i8 %".314", i8 %".315", i8 %".316")
-  %".318" = trunc i64 37 to i8
-  %".319" = trunc i64 107 to i8
-  %".320" = trunc i64 0 to i8
-  %".321" = trunc i64 0 to i8
-  %".322" = trunc i64 1 to i8
-  %".323" = trunc i64 75 to i8
+  %".315" = trunc i64 1 to i8
+  %".316" = trunc i64 74 to i8
+  %".317" = trunc i64 0 to i8
+  %".318" = trunc i64 0 to i8
+  %".319" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".311", i8 %".312", i8 %".313", i8 %".314", i8 %".315", i8 %".316", i8 %".317", i8 %".318", i8 %".319")
+  %".321" = trunc i64 37 to i8
+  %".322" = trunc i64 107 to i8
+  %".323" = trunc i64 0 to i8
   %".324" = trunc i64 0 to i8
-  %".325" = trunc i64 0 to i8
-  %".326" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".318", i8 %".319", i8 %".320", i8 %".321", i8 %".322", i8 %".323", i8 %".324", i8 %".325", i8 %".326")
-  %".328" = trunc i64 38 to i8
-  %".329" = trunc i64 108 to i8
-  %".330" = trunc i64 0 to i8
-  %".331" = trunc i64 0 to i8
-  %".332" = trunc i64 1 to i8
-  %".333" = trunc i64 76 to i8
+  %".325" = trunc i64 1 to i8
+  %".326" = trunc i64 75 to i8
+  %".327" = trunc i64 0 to i8
+  %".328" = trunc i64 0 to i8
+  %".329" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".321", i8 %".322", i8 %".323", i8 %".324", i8 %".325", i8 %".326", i8 %".327", i8 %".328", i8 %".329")
+  %".331" = trunc i64 38 to i8
+  %".332" = trunc i64 108 to i8
+  %".333" = trunc i64 0 to i8
   %".334" = trunc i64 0 to i8
-  %".335" = trunc i64 0 to i8
-  %".336" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".328", i8 %".329", i8 %".330", i8 %".331", i8 %".332", i8 %".333", i8 %".334", i8 %".335", i8 %".336")
-  %".338" = trunc i64 44 to i8
-  %".339" = trunc i64 122 to i8
-  %".340" = trunc i64 0 to i8
-  %".341" = trunc i64 0 to i8
-  %".342" = trunc i64 1 to i8
-  %".343" = trunc i64 90 to i8
+  %".335" = trunc i64 1 to i8
+  %".336" = trunc i64 76 to i8
+  %".337" = trunc i64 0 to i8
+  %".338" = trunc i64 0 to i8
+  %".339" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".331", i8 %".332", i8 %".333", i8 %".334", i8 %".335", i8 %".336", i8 %".337", i8 %".338", i8 %".339")
+  %".341" = trunc i64 44 to i8
+  %".342" = trunc i64 122 to i8
+  %".343" = trunc i64 0 to i8
   %".344" = trunc i64 0 to i8
-  %".345" = trunc i64 0 to i8
-  %".346" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".338", i8 %".339", i8 %".340", i8 %".341", i8 %".342", i8 %".343", i8 %".344", i8 %".345", i8 %".346")
-  %".348" = trunc i64 45 to i8
-  %".349" = trunc i64 120 to i8
-  %".350" = trunc i64 0 to i8
-  %".351" = trunc i64 0 to i8
-  %".352" = trunc i64 1 to i8
-  %".353" = trunc i64 88 to i8
+  %".345" = trunc i64 1 to i8
+  %".346" = trunc i64 90 to i8
+  %".347" = trunc i64 0 to i8
+  %".348" = trunc i64 0 to i8
+  %".349" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".341", i8 %".342", i8 %".343", i8 %".344", i8 %".345", i8 %".346", i8 %".347", i8 %".348", i8 %".349")
+  %".351" = trunc i64 45 to i8
+  %".352" = trunc i64 120 to i8
+  %".353" = trunc i64 0 to i8
   %".354" = trunc i64 0 to i8
-  %".355" = trunc i64 0 to i8
-  %".356" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".348", i8 %".349", i8 %".350", i8 %".351", i8 %".352", i8 %".353", i8 %".354", i8 %".355", i8 %".356")
-  %".358" = trunc i64 46 to i8
-  %".359" = trunc i64 99 to i8
-  %".360" = trunc i64 0 to i8
-  %".361" = trunc i64 0 to i8
-  %".362" = trunc i64 1 to i8
-  %".363" = trunc i64 67 to i8
+  %".355" = trunc i64 1 to i8
+  %".356" = trunc i64 88 to i8
+  %".357" = trunc i64 0 to i8
+  %".358" = trunc i64 0 to i8
+  %".359" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".351", i8 %".352", i8 %".353", i8 %".354", i8 %".355", i8 %".356", i8 %".357", i8 %".358", i8 %".359")
+  %".361" = trunc i64 46 to i8
+  %".362" = trunc i64 99 to i8
+  %".363" = trunc i64 0 to i8
   %".364" = trunc i64 0 to i8
-  %".365" = trunc i64 0 to i8
-  %".366" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".358", i8 %".359", i8 %".360", i8 %".361", i8 %".362", i8 %".363", i8 %".364", i8 %".365", i8 %".366")
-  %".368" = trunc i64 47 to i8
-  %".369" = trunc i64 118 to i8
-  %".370" = trunc i64 0 to i8
-  %".371" = trunc i64 0 to i8
-  %".372" = trunc i64 1 to i8
-  %".373" = trunc i64 86 to i8
+  %".365" = trunc i64 1 to i8
+  %".366" = trunc i64 67 to i8
+  %".367" = trunc i64 0 to i8
+  %".368" = trunc i64 0 to i8
+  %".369" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".361", i8 %".362", i8 %".363", i8 %".364", i8 %".365", i8 %".366", i8 %".367", i8 %".368", i8 %".369")
+  %".371" = trunc i64 47 to i8
+  %".372" = trunc i64 118 to i8
+  %".373" = trunc i64 0 to i8
   %".374" = trunc i64 0 to i8
-  %".375" = trunc i64 0 to i8
-  %".376" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".368", i8 %".369", i8 %".370", i8 %".371", i8 %".372", i8 %".373", i8 %".374", i8 %".375", i8 %".376")
-  %".378" = trunc i64 48 to i8
-  %".379" = trunc i64 98 to i8
-  %".380" = trunc i64 0 to i8
-  %".381" = trunc i64 0 to i8
-  %".382" = trunc i64 1 to i8
-  %".383" = trunc i64 66 to i8
+  %".375" = trunc i64 1 to i8
+  %".376" = trunc i64 86 to i8
+  %".377" = trunc i64 0 to i8
+  %".378" = trunc i64 0 to i8
+  %".379" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".371", i8 %".372", i8 %".373", i8 %".374", i8 %".375", i8 %".376", i8 %".377", i8 %".378", i8 %".379")
+  %".381" = trunc i64 48 to i8
+  %".382" = trunc i64 98 to i8
+  %".383" = trunc i64 0 to i8
   %".384" = trunc i64 0 to i8
-  %".385" = trunc i64 0 to i8
-  %".386" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".378", i8 %".379", i8 %".380", i8 %".381", i8 %".382", i8 %".383", i8 %".384", i8 %".385", i8 %".386")
-  %".388" = trunc i64 49 to i8
-  %".389" = trunc i64 110 to i8
-  %".390" = trunc i64 0 to i8
-  %".391" = trunc i64 0 to i8
-  %".392" = trunc i64 1 to i8
-  %".393" = trunc i64 78 to i8
+  %".385" = trunc i64 1 to i8
+  %".386" = trunc i64 66 to i8
+  %".387" = trunc i64 0 to i8
+  %".388" = trunc i64 0 to i8
+  %".389" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".381", i8 %".382", i8 %".383", i8 %".384", i8 %".385", i8 %".386", i8 %".387", i8 %".388", i8 %".389")
+  %".391" = trunc i64 49 to i8
+  %".392" = trunc i64 110 to i8
+  %".393" = trunc i64 0 to i8
   %".394" = trunc i64 0 to i8
-  %".395" = trunc i64 0 to i8
-  %".396" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".388", i8 %".389", i8 %".390", i8 %".391", i8 %".392", i8 %".393", i8 %".394", i8 %".395", i8 %".396")
-  %".398" = trunc i64 50 to i8
-  %".399" = trunc i64 109 to i8
-  %".400" = trunc i64 0 to i8
-  %".401" = trunc i64 0 to i8
-  %".402" = trunc i64 1 to i8
-  %".403" = trunc i64 77 to i8
+  %".395" = trunc i64 1 to i8
+  %".396" = trunc i64 78 to i8
+  %".397" = trunc i64 0 to i8
+  %".398" = trunc i64 0 to i8
+  %".399" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".391", i8 %".392", i8 %".393", i8 %".394", i8 %".395", i8 %".396", i8 %".397", i8 %".398", i8 %".399")
+  %".401" = trunc i64 50 to i8
+  %".402" = trunc i64 109 to i8
+  %".403" = trunc i64 0 to i8
   %".404" = trunc i64 0 to i8
-  %".405" = trunc i64 0 to i8
-  %".406" = trunc i64 1 to i8
-  call void @"define_key_bytes"(i8 %".398", i8 %".399", i8 %".400", i8 %".401", i8 %".402", i8 %".403", i8 %".404", i8 %".405", i8 %".406")
-  %".408" = trunc i64 26 to i8
-  %".409" = trunc i64 209 to i8
-  %".410" = trunc i64 132 to i8
-  %".411" = trunc i64 0 to i8
-  %".412" = trunc i64 2 to i8
-  %".413" = trunc i64 209 to i8
-  %".414" = trunc i64 132 to i8
-  %".415" = trunc i64 0 to i8
-  %".416" = trunc i64 2 to i8
-  call void @"define_key_bytes"(i8 %".408", i8 %".409", i8 %".410", i8 %".411", i8 %".412", i8 %".413", i8 %".414", i8 %".415", i8 %".416")
+  %".405" = trunc i64 1 to i8
+  %".406" = trunc i64 77 to i8
+  %".407" = trunc i64 0 to i8
+  %".408" = trunc i64 0 to i8
+  %".409" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".401", i8 %".402", i8 %".403", i8 %".404", i8 %".405", i8 %".406", i8 %".407", i8 %".408", i8 %".409")
+  %".411" = trunc i64 26 to i8
+  %".412" = trunc i64 209 to i8
+  %".413" = trunc i64 132 to i8
+  %".414" = trunc i64 0 to i8
+  %".415" = trunc i64 2 to i8
+  %".416" = trunc i64 209 to i8
+  %".417" = trunc i64 132 to i8
+  %".418" = trunc i64 0 to i8
+  %".419" = trunc i64 2 to i8
+  call void @"define_key_bytes"(i8 %".411", i8 %".412", i8 %".413", i8 %".414", i8 %".415", i8 %".416", i8 %".417", i8 %".418", i8 %".419")
   ret void
 }
 
@@ -834,6 +837,16 @@ if.then.13:
 if.merge.13:
   %"i" = alloca i64
   store i64 0, i64* %"i"
+  %"src_addr" = alloca i64
+  store i64 0, i64* %"src_addr"
+  %".88" = inttoptr i64 0 to i8*
+  %"p_src" = alloca i8*
+  store i8* %".88", i8** %"p_src"
+  %"dest_addr" = alloca i64
+  store i64 0, i64* %"dest_addr"
+  %".91" = inttoptr i64 0 to i8*
+  %"p_dest_byte" = alloca i8*
+  store i8* %".91", i8** %"p_dest_byte"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -844,26 +857,22 @@ while.body:
   %"data_addr_val" = load i64, i64* %"data_addr"
   %"i_val.1" = load i64, i64* %"i"
   %"add.4" = add i64 %"data_addr_val", %"i_val.1"
-  %"src_addr" = alloca i64
   store i64 %"add.4", i64* %"src_addr"
   %"src_addr_val" = load i64, i64* %"src_addr"
-  %".90" = inttoptr i64 %"src_addr_val" to i8*
-  %"p_src" = alloca i8*
-  store i8* %".90", i8** %"p_src"
+  %".96" = inttoptr i64 %"src_addr_val" to i8*
+  store i8* %".96", i8** %"p_src"
   %"dest_val.1" = load i8*, i8** %"dest.1"
-  %".92" = ptrtoint i8* %"dest_val.1" to i64
+  %".98" = ptrtoint i8* %"dest_val.1" to i64
   %"i_val.2" = load i64, i64* %"i"
-  %"add.5" = add i64 %".92", %"i_val.2"
-  %"dest_addr" = alloca i64
+  %"add.5" = add i64 %".98", %"i_val.2"
   store i64 %"add.5", i64* %"dest_addr"
   %"dest_addr_val" = load i64, i64* %"dest_addr"
-  %".94" = inttoptr i64 %"dest_addr_val" to i8*
-  %"p_dest_byte" = alloca i8*
-  store i8* %".94", i8** %"p_dest_byte"
+  %".100" = inttoptr i64 %"dest_addr_val" to i8*
+  store i8* %".100", i8** %"p_dest_byte"
   %"p_src_val" = load i8*, i8** %"p_src"
-  %".96" = load i8, i8* %"p_src_val"
+  %".102" = load i8, i8* %"p_src_val"
   %"p_dest_byte_val" = load i8*, i8** %"p_dest_byte"
-  store i8 %".96", i8* %"p_dest_byte_val"
+  store i8 %".102", i8* %"p_dest_byte_val"
   %"i_val.3" = load i64, i64* %"i"
   %"add.6" = add i64 %"i_val.3", 1
   store i64 %"add.6", i64* %"i"

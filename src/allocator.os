@@ -63,12 +63,23 @@ fn malloc(size: int) -> ptr:
     let p_head: ptr[int] = heap_head_storage as ptr[int]
     let mut current: int = *p_head
     
+    # Declare loop variables outside
+    let mut c_size: int = 0
+    let mut c_free: u8 = 0 as u8
+    let mut is_large_enough: u8 = 0 as u8
+    let mut split_threshold: int = 0
+    let mut can_split: u8 = 0 as u8
+    let mut next_block_addr: int = 0
+    let mut next_block_size: int = 0
+    let mut current_next: ptr = 0 as ptr
+    let mut data_addr: int = 0
+    
     while current != 0:
-        let c_size: int = get_block_size(current)
-        let c_free: u8 = get_block_free(current)
+        c_size = get_block_size(current)
+        c_free = get_block_free(current)
         
         if c_free == 1 as u8:
-            let mut is_large_enough: u8 = 0 as u8
+            is_large_enough = 0 as u8
             if c_size > aligned_size:
                 is_large_enough = 1 as u8
             if c_size == aligned_size:
@@ -76,8 +87,8 @@ fn malloc(size: int) -> ptr:
                 
             if is_large_enough == 1 as u8:
                 # Check if block can be split (needs size of header (24) + at least 8 bytes data)
-                let split_threshold: int = aligned_size + 32
-                let mut can_split: u8 = 0 as u8
+                split_threshold = aligned_size + 32
+                can_split = 0 as u8
                 if c_size > split_threshold:
                     can_split = 1 as u8
                 if c_size == split_threshold:
@@ -85,12 +96,12 @@ fn malloc(size: int) -> ptr:
                     
                 if can_split == 1 as u8:
                     # Calculate address for split block
-                    let next_block_addr: int = current + 24 + aligned_size
-                    let next_block_size: int = c_size - aligned_size - 24
+                    next_block_addr = current + 24 + aligned_size
+                    next_block_size = c_size - aligned_size - 24
                     
                     set_block_size(next_block_addr, next_block_size)
                     set_block_free(next_block_addr, 1 as u8)
-                    let current_next: ptr = get_block_next(current)
+                    current_next = get_block_next(current)
                     set_block_next(next_block_addr, current_next)
                     
                     # Update current block
@@ -101,7 +112,7 @@ fn malloc(size: int) -> ptr:
                     # Use block as is
                     set_block_free(current, 0 as u8)
                     
-                let data_addr: int = current + 24
+                data_addr = current + 24
                 return data_addr as ptr
                 
         current = get_block_next(current) as int
@@ -122,23 +133,34 @@ fn free(p_val: ptr):
     let p_head: ptr[int] = heap_head_storage as ptr[int]
     let mut current: int = *p_head
     
+    # Declare loop variables outside
+    let mut c_free: u8 = 0 as u8
+    let mut next_ptr: ptr = 0 as ptr
+    let mut next_addr: int = 0
+    let mut advanced: u8 = 0 as u8
+    let mut next_free: u8 = 0 as u8
+    let mut c_size: int = 0
+    let mut next_size: int = 0
+    let mut merged_size: int = 0
+    let mut next_next: ptr = 0 as ptr
+    
     while current != 0:
-        let c_free: u8 = get_block_free(current)
-        let next_ptr: ptr = get_block_next(current)
-        let next_addr: int = next_ptr as int
+        c_free = get_block_free(current)
+        next_ptr = get_block_next(current)
+        next_addr = next_ptr as int
         
-        let mut advanced: u8 = 0 as u8
+        advanced = 0 as u8
         if c_free == 1 as u8:
             if next_addr != 0:
-                let next_free: u8 = get_block_free(next_addr)
+                next_free = get_block_free(next_addr)
                 if next_free == 1 as u8:
                     # Merge current block and next block
-                    let c_size: int = get_block_size(current)
-                    let next_size: int = get_block_size(next_addr)
-                    let merged_size: int = c_size + 24 + next_size
+                    c_size = get_block_size(current)
+                    next_size = get_block_size(next_addr)
+                    merged_size = c_size + 24 + next_size
                     
                     set_block_size(current, merged_size)
-                    let next_next: ptr = get_block_next(next_addr)
+                    next_next = get_block_next(next_addr)
                     set_block_next(current, next_next)
                     
                     # We do NOT advance current block because we want to retry merging with the new next block!

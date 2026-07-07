@@ -82,9 +82,12 @@ fn init_keyboard():
     # 1. Clear layout table
     let layout_base: int = get_active_layout_addr()
     let mut i: int = 0
+    let mut cell_addr: int = 0
+    let mut p_cell: ptr[u8] = 0 as ptr[u8]
+    
     while i < 1024:
-        let cell_addr: int = layout_base + i
-        let p_cell: ptr[u8] = cell_addr as ptr[u8]
+        cell_addr = layout_base + i
+        p_cell = cell_addr as ptr[u8]
         *p_cell = 0 as u8
         i = i + 1
         
@@ -206,13 +209,18 @@ fn scancode_to_utf8(scancode: u8, dest: ptr) -> int:
     if len == 0:
         return 0
         
-    # Copy layout bytes (up to 3 bytes) to dest
+    # Copy layout bytes (up to 3 bytes) to dest (declared outside loop to avoid stack leaks)
     let mut i: int = 0
+    let mut src_addr: int = 0
+    let mut p_src: ptr[u8] = 0 as ptr[u8]
+    let mut dest_addr: int = 0
+    let mut p_dest_byte: ptr[u8] = 0 as ptr[u8]
+    
     while i < len:
-        let src_addr: int = data_addr + i
-        let p_src: ptr[u8] = src_addr as ptr[u8]
-        let dest_addr: int = dest as int + i
-        let p_dest_byte: ptr[u8] = dest_addr as ptr[u8]
+        src_addr = data_addr + i
+        p_src = src_addr as ptr[u8]
+        dest_addr = dest as int + i
+        p_dest_byte = dest_addr as ptr[u8]
         *p_dest_byte = *p_src
         i = i + 1
         

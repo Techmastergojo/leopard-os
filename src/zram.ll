@@ -260,6 +260,16 @@ if.then.2:
 if.merge.2:
   %"i" = alloca i64
   store i64 0, i64* %"i"
+  %"src_byte_addr" = alloca i64
+  store i64 0, i64* %"src_byte_addr"
+  %".28" = inttoptr i64 0 to i8*
+  %"p_src" = alloca i8*
+  store i8* %".28", i8** %"p_src"
+  %"dest_byte_addr" = alloca i64
+  store i64 0, i64* %"dest_byte_addr"
+  %".31" = inttoptr i64 0 to i8*
+  %"p_dest" = alloca i8*
+  store i8* %".31", i8** %"p_dest"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -268,28 +278,24 @@ while.cond:
   br i1 %"lt", label %"while.body", label %"while.end"
 while.body:
   %"dest_buf_val.4" = load i8*, i8** %"dest_buf"
-  %".29" = ptrtoint i8* %"dest_buf_val.4" to i64
+  %".35" = ptrtoint i8* %"dest_buf_val.4" to i64
   %"i_val.1" = load i64, i64* %"i"
-  %"add.1" = add i64 %".29", %"i_val.1"
-  %"src_byte_addr" = alloca i64
+  %"add.1" = add i64 %".35", %"i_val.1"
   store i64 %"add.1", i64* %"src_byte_addr"
   %"src_byte_addr_val" = load i64, i64* %"src_byte_addr"
-  %".31" = inttoptr i64 %"src_byte_addr_val" to i8*
-  %"p_src" = alloca i8*
-  store i8* %".31", i8** %"p_src"
+  %".37" = inttoptr i64 %"src_byte_addr_val" to i8*
+  store i8* %".37", i8** %"p_src"
   %"current_free_val.1" = load i64, i64* %"current_free"
   %"i_val.2" = load i64, i64* %"i"
   %"add.2" = add i64 %"current_free_val.1", %"i_val.2"
-  %"dest_byte_addr" = alloca i64
   store i64 %"add.2", i64* %"dest_byte_addr"
   %"dest_byte_addr_val" = load i64, i64* %"dest_byte_addr"
-  %".34" = inttoptr i64 %"dest_byte_addr_val" to i8*
-  %"p_dest" = alloca i8*
-  store i8* %".34", i8** %"p_dest"
+  %".40" = inttoptr i64 %"dest_byte_addr_val" to i8*
+  store i8* %".40", i8** %"p_dest"
   %"p_src_val" = load i8*, i8** %"p_src"
-  %".36" = load i8, i8* %"p_src_val"
+  %".42" = load i8, i8* %"p_src_val"
   %"p_dest_val" = load i8*, i8** %"p_dest"
-  store i8 %".36", i8* %"p_dest_val"
+  store i8 %".42", i8* %"p_dest_val"
   %"i_val.3" = load i64, i64* %"i"
   %"add.3" = add i64 %"i_val.3", 1
   store i64 %"add.3", i64* %"i"
@@ -297,14 +303,14 @@ while.body:
 while.end:
   %"idx_val" = load i64, i64* %"idx.1"
   %"current_free_val.2" = load i64, i64* %"current_free"
-  %".40" = inttoptr i64 %"current_free_val.2" to i8*
-  call void @"set_slot_comp_addr"(i64 %"idx_val", i8* %".40")
+  %".46" = inttoptr i64 %"current_free_val.2" to i8*
+  call void @"set_slot_comp_addr"(i64 %"idx_val", i8* %".46")
   %"idx_val.1" = load i64, i64* %"idx.1"
   %"comp_size_val.3" = load i64, i64* %"comp_size"
   call void @"set_slot_comp_size"(i64 %"idx_val.1", i64 %"comp_size_val.3")
   %"idx_val.2" = load i64, i64* %"idx.1"
-  %".43" = trunc i64 1 to i8
-  call void @"set_slot_active"(i64 %"idx_val.2", i8 %".43")
+  %".49" = trunc i64 1 to i8
+  call void @"set_slot_active"(i64 %"idx_val.2", i8 %".49")
   %"next_free_val.1" = load i64, i64* %"next_free"
   %"p_free_val.1" = load i64*, i64** %"p_free"
   store i64 %"next_free_val.1", i64* %"p_free_val.1"

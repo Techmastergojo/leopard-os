@@ -205,6 +205,5 @@ entry:
   store i8* %".15", i8** %"idtp_ptr"
   %"idtp_ptr_val" = load i8*, i8** %"idtp_ptr"
   call void asm sideeffect "lidt ($0)", "r,~{memory},~{dirflag},~{fpsr},~{flags}"(i8* %"idtp_ptr_val")
-  call void asm sideeffect "sti", ""()
   ret void
 }

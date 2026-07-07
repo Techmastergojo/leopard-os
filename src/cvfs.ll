@@ -20,6 +20,22 @@ entry:
   store i64 1, i64* %"match_ok"
   %"loop_ok" = alloca i64
   store i64 1, i64* %"loop_ok"
+  %"p1_addr" = alloca i64
+  store i64 0, i64* %"p1_addr"
+  %".11" = inttoptr i64 0 to i8*
+  %"p_c1" = alloca i8*
+  store i8* %".11", i8** %"p_c1"
+  %".13" = trunc i64 0 to i8
+  %"c1" = alloca i8
+  store i8 %".13", i8* %"c1"
+  %"p2_addr" = alloca i64
+  store i64 0, i64* %"p2_addr"
+  %".16" = inttoptr i64 0 to i8*
+  %"p_c2" = alloca i8*
+  store i8* %".16", i8** %"p_c2"
+  %".18" = trunc i64 0 to i8
+  %"c2" = alloca i8
+  store i8 %".18", i8* %"c2"
   br label %"while.cond"
 while.cond:
   %"loop_ok_val" = load i64, i64* %"loop_ok"
@@ -27,33 +43,27 @@ while.cond:
   br i1 %"eq", label %"while.body", label %"while.end"
 while.body:
   %"p1_val" = load i8*, i8** %"p1.1"
-  %".12" = ptrtoint i8* %"p1_val" to i64
+  %".22" = ptrtoint i8* %"p1_val" to i64
   %"k_val" = load i64, i64* %"k"
-  %"add" = add i64 %".12", %"k_val"
-  %"p1_addr" = alloca i64
+  %"add" = add i64 %".22", %"k_val"
   store i64 %"add", i64* %"p1_addr"
   %"p1_addr_val" = load i64, i64* %"p1_addr"
-  %".14" = inttoptr i64 %"p1_addr_val" to i8*
-  %"p_c1" = alloca i8*
-  store i8* %".14", i8** %"p_c1"
+  %".24" = inttoptr i64 %"p1_addr_val" to i8*
+  store i8* %".24", i8** %"p_c1"
   %"p_c1_val" = load i8*, i8** %"p_c1"
-  %".16" = load i8, i8* %"p_c1_val"
-  %"c1" = alloca i8
-  store i8 %".16", i8* %"c1"
+  %".26" = load i8, i8* %"p_c1_val"
+  store i8 %".26", i8* %"c1"
   %"p2_val" = load i8*, i8** %"p2"
-  %".18" = ptrtoint i8* %"p2_val" to i64
+  %".28" = ptrtoint i8* %"p2_val" to i64
   %"k_val.1" = load i64, i64* %"k"
-  %"add.1" = add i64 %".18", %"k_val.1"
-  %"p2_addr" = alloca i64
+  %"add.1" = add i64 %".28", %"k_val.1"
   store i64 %"add.1", i64* %"p2_addr"
   %"p2_addr_val" = load i64, i64* %"p2_addr"
-  %".20" = inttoptr i64 %"p2_addr_val" to i8*
-  %"p_c2" = alloca i8*
-  store i8* %".20", i8** %"p_c2"
+  %".30" = inttoptr i64 %"p2_addr_val" to i8*
+  store i8* %".30", i8** %"p_c2"
   %"p_c2_val" = load i8*, i8** %"p_c2"
-  %".22" = load i8, i8* %"p_c2_val"
-  %"c2" = alloca i8
-  store i8 %".22", i8* %"c2"
+  %".32" = load i8, i8* %"p_c2_val"
+  store i8 %".32", i8* %"c2"
   %"c1_val" = load i8, i8* %"c1"
   %"c2_val" = load i8, i8* %"c2"
   %"neq" = icmp ne i8 %"c1_val", %"c2_val"
@@ -67,8 +77,8 @@ if.then:
   br label %"if.merge"
 if.merge:
   %"c1_val.1" = load i8, i8* %"c1"
-  %".28" = trunc i64 0 to i8
-  %"eq.1" = icmp eq i8 %"c1_val.1", %".28"
+  %".38" = trunc i64 0 to i8
+  %"eq.1" = icmp eq i8 %"c1_val.1", %".38"
   br i1 %"eq.1", label %"if.then.1", label %"if.merge.1"
 if.then.1:
   store i64 0, i64* %"loop_ok"
@@ -135,6 +145,12 @@ if.merge:
   store i64 %".21", i64* %"file_count"
   %"i" = alloca i64
   store i64 0, i64* %"i"
+  %"entry_offset" = alloca i64
+  store i64 0, i64* %"entry_offset"
+  %"entry_addr" = alloca i64
+  store i64 0, i64* %"entry_addr"
+  %"match_res" = alloca i64
+  store i64 0, i64* %"match_res"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -144,20 +160,17 @@ while.cond:
 while.body:
   %"i_val.1" = load i64, i64* %"i"
   %"mul" = mul i64 %"i_val.1", 48
-  %"entry_offset" = alloca i64
   store i64 %"mul", i64* %"entry_offset"
   %"archive_int_val.1" = load i64, i64* %"archive_int"
   %"add.1" = add i64 %"archive_int_val.1", 8
   %"entry_offset_val" = load i64, i64* %"entry_offset"
   %"add.2" = add i64 %"add.1", %"entry_offset_val"
-  %"entry_addr" = alloca i64
   store i64 %"add.2", i64* %"entry_addr"
   %"entry_addr_val" = load i64, i64* %"entry_addr"
-  %".28" = inttoptr i64 %"entry_addr_val" to i8*
+  %".31" = inttoptr i64 %"entry_addr_val" to i8*
   %"filename_val" = load i8*, i8** %"filename.1"
-  %".29" = call i64 @"compare_filename"(i8* %".28", i8* %"filename_val")
-  %"match_res" = alloca i64
-  store i64 %".29", i64* %"match_res"
+  %".32" = call i64 @"compare_filename"(i8* %".31", i8* %"filename_val")
+  store i64 %".32", i64* %"match_res"
   %"match_res_val" = load i64, i64* %"match_res"
   %"eq" = icmp eq i64 %"match_res_val", 1
   br i1 %"eq", label %"if.then.1", label %"if.merge.1"

@@ -105,6 +105,3 @@ fn init_idt():
     
     let idtp_ptr: ptr = &idtp as ptr
     asm("lidt ($0)", in: idtp_ptr)
-    
-    # Enable interrupts globally
-    sti()

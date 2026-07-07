@@ -95,12 +95,17 @@ fn zram_write(idx: int, page_data: ptr) -> int:
         
     # 3. Copy compressed stream to the ZRAM memory pool
     let mut i: int = 0
+    let mut src_byte_addr: int = 0
+    let mut p_src: ptr[u8] = 0 as ptr[u8]
+    let mut dest_byte_addr: int = 0
+    let mut p_dest: ptr[u8] = 0 as ptr[u8]
+    
     while i < comp_size:
-        let src_byte_addr: int = dest_buf as int + i
-        let p_src: ptr[u8] = src_byte_addr as ptr[u8]
+        src_byte_addr = dest_buf as int + i
+        p_src = src_byte_addr as ptr[u8]
         
-        let dest_byte_addr: int = current_free + i
-        let p_dest: ptr[u8] = dest_byte_addr as ptr[u8]
+        dest_byte_addr = current_free + i
+        p_dest = dest_byte_addr as ptr[u8]
         
         *p_dest = *p_src
         i = i + 1

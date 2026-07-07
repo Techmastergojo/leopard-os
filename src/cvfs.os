@@ -8,16 +8,25 @@ fn compare_filename(p1: ptr, s2: str) -> int:
     let p2: ptr[u8] = s2 as ptr[u8]
     let mut k: int = 0
     let mut match_ok: int = 1
-    
     let mut loop_ok: int = 1
+    
+    # Declare loop variables outside to prevent stack leaks
+    let mut p1_addr: int = 0
+    let mut p_c1: ptr[u8] = 0 as ptr[u8]
+    let mut c1: u8 = 0 as u8
+    
+    let mut p2_addr: int = 0
+    let mut p_c2: ptr[u8] = 0 as ptr[u8]
+    let mut c2: u8 = 0 as u8
+    
     while loop_ok == 1:
-        let p1_addr: int = p1 as int + k
-        let p_c1: ptr[u8] = p1_addr as ptr[u8]
-        let c1: u8 = *p_c1
+        p1_addr = p1 as int + k
+        p_c1 = p1_addr as ptr[u8]
+        c1 = *p_c1
         
-        let p2_addr: int = p2 as int + k
-        let p_c2: ptr[u8] = p2_addr as ptr[u8]
-        let c2: u8 = *p_c2
+        p2_addr = p2 as int + k
+        p_c2 = p2_addr as ptr[u8]
+        c2 = *p_c2
         
         if c1 != c2:
             match_ok = 0
@@ -53,12 +62,16 @@ fn cvfs_open(archive_ptr: ptr, filename: str) -> int:
     
     # 3. Scan file entries (each entry is 48 bytes)
     let mut i: int = 0
+    let mut entry_offset: int = 0
+    let mut entry_addr: int = 0
+    let mut match_res: int = 0
+    
     while i < file_count:
-        let entry_offset: int = i * 48
-        let entry_addr: int = archive_int + 8 + entry_offset
+        entry_offset = i * 48
+        entry_addr = archive_int + 8 + entry_offset
         
         # Compare filename
-        let match_res: int = compare_filename(entry_addr as ptr, filename)
+        match_res = compare_filename(entry_addr as ptr, filename)
         if match_res == 1:
             return i
             
