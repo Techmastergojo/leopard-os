@@ -67,10 +67,20 @@ _start:
     or $3, %eax
     mov %eax, (%edi)
 
-    # PDT[0] = 0x83 (Present | Write | Huge Page)
+    # PDT[0..3] = Map first 8MB (4 entries * 2MB each) using Huge Pages
     mov $pdt, %edi
     mov $0x83, %eax
     mov %eax, (%edi)
+    
+    mov $0x200083, %eax
+    mov %eax, 8(%edi)
+    
+    mov $0x400083, %eax
+    mov %eax, 16(%edi)
+    
+    mov $0x600083, %eax
+    mov %eax, 24(%edi)
+
 
     # Enable PAE
     mov %cr4, %eax
