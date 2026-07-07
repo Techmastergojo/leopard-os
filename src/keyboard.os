@@ -33,9 +33,111 @@ fn set_caps_state(val: u8):
     *p = val
 
 @unsafe
+fn get_active_layout_addr() -> int:
+    return 4197632 # 0x400D00 (1KB space for 128 scancode layout entries)
+
+# Populates layout record for a key directly via UTF-8 bytes (up to 3 bytes per state)
+@unsafe
+fn define_key_bytes(scancode: u8, b0: u8, b1: u8, b2: u8, norm_len: u8, sb0: u8, sb1: u8, sb2: u8, shft_len: u8):
+    let layout_base: int = get_active_layout_addr()
+    let entry_offset: int = scancode as int * 8
+    let entry_addr: int = layout_base + entry_offset
+    
+    let p_len: ptr[u8] = entry_addr as ptr[u8]
+    *p_len = norm_len
+    
+    let offset1: int = entry_addr + 1
+    let p_b0: ptr[u8] = offset1 as ptr[u8]
+    *p_b0 = b0
+    
+    let offset2: int = entry_addr + 2
+    let p_b1: ptr[u8] = offset2 as ptr[u8]
+    *p_b1 = b1
+    
+    let offset3: int = entry_addr + 3
+    let p_b2: ptr[u8] = offset3 as ptr[u8]
+    *p_b2 = b2
+    
+    let offset4: int = entry_addr + 4
+    let p_slen: ptr[u8] = offset4 as ptr[u8]
+    *p_slen = shft_len
+    
+    let offset5: int = entry_addr + 5
+    let p_sb0: ptr[u8] = offset5 as ptr[u8]
+    *p_sb0 = sb0
+    
+    let offset6: int = entry_addr + 6
+    let p_sb1: ptr[u8] = offset6 as ptr[u8]
+    *p_sb1 = sb1
+    
+    let offset7: int = entry_addr + 7
+    let p_sb2: ptr[u8] = offset7 as ptr[u8]
+    *p_sb2 = sb2
+
+@unsafe
 fn init_keyboard():
     set_shift_state(0 as u8)
     set_caps_state(0 as u8)
+    
+    # 1. Clear layout table
+    let layout_base: int = get_active_layout_addr()
+    let mut i: int = 0
+    while i < 1024:
+        let cell_addr: int = layout_base + i
+        let p_cell: ptr[u8] = cell_addr as ptr[u8]
+        *p_cell = 0 as u8
+        i = i + 1
+        
+    # 2. Populate default US QWERTY layout maps
+    define_key_bytes(57 as u8, 32 as u8, 0 as u8, 0 as u8, 1 as u8, 32 as u8, 0 as u8, 0 as u8, 1 as u8) # Space
+    define_key_bytes(28 as u8, 10 as u8, 0 as u8, 0 as u8, 1 as u8, 10 as u8, 0 as u8, 0 as u8, 1 as u8) # Enter
+    define_key_bytes(14 as u8, 8 as u8, 0 as u8, 0 as u8, 1 as u8, 8 as u8, 0 as u8, 0 as u8, 1 as u8)   # Backspace
+    
+    # Numbers 1-0 keys
+    define_key_bytes(2 as u8, 49 as u8, 0 as u8, 0 as u8, 1 as u8, 33 as u8, 0 as u8, 0 as u8, 1 as u8)  # 1 / !
+    define_key_bytes(3 as u8, 50 as u8, 0 as u8, 0 as u8, 1 as u8, 64 as u8, 0 as u8, 0 as u8, 1 as u8)  # 2 / @
+    define_key_bytes(4 as u8, 51 as u8, 0 as u8, 0 as u8, 1 as u8, 35 as u8, 0 as u8, 0 as u8, 1 as u8)  # 3 / #
+    define_key_bytes(5 as u8, 52 as u8, 0 as u8, 0 as u8, 1 as u8, 36 as u8, 0 as u8, 0 as u8, 1 as u8)  # 4 / $
+    define_key_bytes(6 as u8, 53 as u8, 0 as u8, 0 as u8, 1 as u8, 37 as u8, 0 as u8, 0 as u8, 1 as u8)  # 5 / %
+    define_key_bytes(7 as u8, 54 as u8, 0 as u8, 0 as u8, 1 as u8, 94 as u8, 0 as u8, 0 as u8, 1 as u8)  # 6 / ^
+    define_key_bytes(8 as u8, 55 as u8, 0 as u8, 0 as u8, 1 as u8, 38 as u8, 0 as u8, 0 as u8, 1 as u8)  # 7 / &
+    define_key_bytes(9 as u8, 56 as u8, 0 as u8, 0 as u8, 1 as u8, 42 as u8, 0 as u8, 0 as u8, 1 as u8)  # 8 / *
+    define_key_bytes(10 as u8, 57 as u8, 0 as u8, 0 as u8, 1 as u8, 40 as u8, 0 as u8, 0 as u8, 1 as u8) # 9 / (
+    define_key_bytes(11 as u8, 48 as u8, 0 as u8, 0 as u8, 1 as u8, 41 as u8, 0 as u8, 0 as u8, 1 as u8) # 0 / )
+    
+    # Letters (Normal/Shifted)
+    define_key_bytes(16 as u8, 113 as u8, 0 as u8, 0 as u8, 1 as u8, 81 as u8, 0 as u8, 0 as u8, 1 as u8) # q / Q
+    define_key_bytes(17 as u8, 119 as u8, 0 as u8, 0 as u8, 1 as u8, 87 as u8, 0 as u8, 0 as u8, 1 as u8) # w / W
+    define_key_bytes(18 as u8, 101 as u8, 0 as u8, 0 as u8, 1 as u8, 69 as u8, 0 as u8, 0 as u8, 1 as u8) # e / E
+    define_key_bytes(19 as u8, 114 as u8, 0 as u8, 0 as u8, 1 as u8, 82 as u8, 0 as u8, 0 as u8, 1 as u8) # r / R
+    define_key_bytes(20 as u8, 116 as u8, 0 as u8, 0 as u8, 1 as u8, 84 as u8, 0 as u8, 0 as u8, 1 as u8) # t / T
+    define_key_bytes(21 as u8, 121 as u8, 0 as u8, 0 as u8, 1 as u8, 89 as u8, 0 as u8, 0 as u8, 1 as u8) # y / Y
+    define_key_bytes(22 as u8, 117 as u8, 0 as u8, 0 as u8, 1 as u8, 85 as u8, 0 as u8, 0 as u8, 1 as u8) # u / U
+    define_key_bytes(23 as u8, 105 as u8, 0 as u8, 0 as u8, 1 as u8, 73 as u8, 0 as u8, 0 as u8, 1 as u8) # i / I
+    define_key_bytes(24 as u8, 111 as u8, 0 as u8, 0 as u8, 1 as u8, 79 as u8, 0 as u8, 0 as u8, 1 as u8) # o / O
+    define_key_bytes(25 as u8, 112 as u8, 0 as u8, 0 as u8, 1 as u8, 80 as u8, 0 as u8, 0 as u8, 1 as u8) # p / P
+    
+    define_key_bytes(30 as u8, 97 as u8, 0 as u8, 0 as u8, 1 as u8, 65 as u8, 0 as u8, 0 as u8, 1 as u8)  # a / A
+    define_key_bytes(31 as u8, 115 as u8, 0 as u8, 0 as u8, 1 as u8, 83 as u8, 0 as u8, 0 as u8, 1 as u8)  # s / S
+    define_key_bytes(32 as u8, 100 as u8, 0 as u8, 0 as u8, 1 as u8, 68 as u8, 0 as u8, 0 as u8, 1 as u8)  # d / D
+    define_key_bytes(33 as u8, 102 as u8, 0 as u8, 0 as u8, 1 as u8, 70 as u8, 0 as u8, 0 as u8, 1 as u8)  # f / F
+    define_key_bytes(34 as u8, 103 as u8, 0 as u8, 0 as u8, 1 as u8, 71 as u8, 0 as u8, 0 as u8, 1 as u8)  # g / G
+    define_key_bytes(35 as u8, 104 as u8, 0 as u8, 0 as u8, 1 as u8, 72 as u8, 0 as u8, 0 as u8, 1 as u8)  # h / H
+    define_key_bytes(36 as u8, 106 as u8, 0 as u8, 0 as u8, 1 as u8, 74 as u8, 0 as u8, 0 as u8, 1 as u8)  # j / J
+    define_key_bytes(37 as u8, 107 as u8, 0 as u8, 0 as u8, 1 as u8, 75 as u8, 0 as u8, 0 as u8, 1 as u8)  # k / K
+    define_key_bytes(38 as u8, 108 as u8, 0 as u8, 0 as u8, 1 as u8, 76 as u8, 0 as u8, 0 as u8, 1 as u8)  # l / L
+    
+    define_key_bytes(44 as u8, 122 as u8, 0 as u8, 0 as u8, 1 as u8, 90 as u8, 0 as u8, 0 as u8, 1 as u8)  # z / Z
+    define_key_bytes(45 as u8, 120 as u8, 0 as u8, 0 as u8, 1 as u8, 88 as u8, 0 as u8, 0 as u8, 1 as u8)  # x / X
+    define_key_bytes(46 as u8, 99 as u8, 0 as u8, 0 as u8, 1 as u8, 67 as u8, 0 as u8, 0 as u8, 1 as u8)   # c / C
+    define_key_bytes(47 as u8, 118 as u8, 0 as u8, 0 as u8, 1 as u8, 86 as u8, 0 as u8, 0 as u8, 1 as u8)  # v / V
+    define_key_bytes(48 as u8, 98 as u8, 0 as u8, 0 as u8, 1 as u8, 66 as u8, 0 as u8, 0 as u8, 1 as u8)   # b / B
+    define_key_bytes(49 as u8, 110 as u8, 0 as u8, 0 as u8, 1 as u8, 78 as u8, 0 as u8, 0 as u8, 1 as u8)  # n / N
+    define_key_bytes(50 as u8, 109 as u8, 0 as u8, 0 as u8, 1 as u8, 77 as u8, 0 as u8, 0 as u8, 1 as u8)  # m / M
+    
+    # 3. Unicode Demonstration: Map key '[' (scancode 26) to Cyrillic 'ф' (UTF-8: 0xD1, 0x84)
+    # This proves that our dynamic structure accepts multi-byte sequences directly
+    define_key_bytes(26 as u8, 209 as u8, 132 as u8, 0 as u8, 2 as u8, 209 as u8, 132 as u8, 0 as u8, 2 as u8)
 
 # Converts a scancode to a UTF-8 character string copied to dest. Returns length.
 @unsafe
@@ -85,103 +187,36 @@ fn scancode_to_utf8(scancode: u8, dest: ptr) -> int:
         if caps == 1 as u8:
             shift_active = 1 as u8
             
-    # Simple scancode character mapping table (English US QWERTY example)
-    let mut val: u8 = 0 as u8
-    let mut is_valid: u8 = 0 as u8
+    # Lookup key mapping from the active layout buffer
+    let layout_base: int = get_active_layout_addr()
+    let entry_offset: int = key * 8
+    let entry_addr: int = layout_base + entry_offset
     
-    # We map common keys:
-    if key == 57: # Space
-        val = 32 as u8
-        is_valid = 1 as u8
-    elif key == 28: # Enter
-        val = 10 as u8 # Newline '\n'
-        is_valid = 1 as u8
-    elif key == 14: # Backspace
-        val = 8 as u8 # Backspace character
-        is_valid = 1 as u8
-        
-    if is_valid == 1 as u8:
-        *p_dest = val
-        return 1
-        
-    # Map letters (a-z) and numbers (0-9)
-    if key > 1:
-        if key < 12: # 1 to 0 keys
-            let mut num_val: u8 = 0 as u8
-            if shift_active == 1 as u8:
-                # shift symbols for 1-0: !, @, #, $, %, ^, &, *, (, )
-                if key == 2: num_val = 33 as u8 # !
-                elif key == 3: num_val = 64 as u8 # @
-                elif key == 4: num_val = 35 as u8 # #
-                elif key == 5: num_val = 36 as u8 # $
-                elif key == 6: num_val = 37 as u8 # %
-                elif key == 7: num_val = 94 as u8 # ^
-                elif key == 8: num_val = 38 as u8 # &
-                elif key == 9: num_val = 42 as u8 # *
-                elif key == 10: num_val = 40 as u8 # (
-                elif key == 11: num_val = 41 as u8 # )
-            else:
-                if key == 11:
-                    num_val = 48 as u8 # '0'
-                else:
-                    let temp_code: int = key + 47
-                    num_val = temp_code as u8
-            *p_dest = num_val
-            return 1
-            
-    # Map letters: q w e r t y u i o p (scancodes 16-25)
-    # a s d f g h j k l (scancodes 30-38)
-    # z x c v b n m (scancodes 44-50)
-    let mut letter_char: u8 = 0 as u8
-    let mut is_letter: u8 = 1 as u8
+    let mut len_addr: int = entry_addr
+    let mut data_addr: int = entry_addr + 1
     
-    if key == 16: letter_char = 113 as u8 # q
-    elif key == 17: letter_char = 119 as u8 # w
-    elif key == 18: letter_char = 101 as u8 # e
-    elif key == 19: letter_char = 114 as u8 # r
-    elif key == 20: letter_char = 116 as u8 # t
-    elif key == 21: letter_char = 121 as u8 # y
-    elif key == 22: letter_char = 117 as u8 # u
-    elif key == 23: letter_char = 105 as u8 # i
-    elif key == 24: letter_char = 111 as u8 # o
-    elif key == 25: letter_char = 112 as u8 # p
-    elif key == 30: letter_char = 97 as u8 # a
-    elif key == 31: letter_char = 115 as u8 # s
-    elif key == 32: letter_char = 100 as u8 # d
-    elif key == 33: letter_char = 102 as u8 # f
-    elif key == 34: letter_char = 103 as u8 # g
-    elif key == 35: letter_char = 104 as u8 # h
-    elif key == 36: letter_char = 106 as u8 # j
-    elif key == 37: letter_char = 107 as u8 # k
-    elif key == 38: letter_char = 108 as u8 # l
-    elif key == 44: letter_char = 122 as u8 # z
-    elif key == 45: letter_char = 120 as u8 # x
-    elif key == 46: letter_char = 99 as u8 # c
-    elif key == 47: letter_char = 118 as u8 # v
-    elif key == 48: letter_char = 98 as u8 # b
-    elif key == 49: letter_char = 110 as u8 # n
-    elif key == 50: letter_char = 109 as u8 # m
-    else:
-        is_letter = 0 as u8
+    if shift_active == 1 as u8:
+        len_addr = entry_addr + 4
+        data_addr = entry_addr + 5
         
-    if is_letter == 1 as u8:
-        if shift_active == 1 as u8:
-            let temp_upper: int = letter_char as int - 32
-            letter_char = temp_upper as u8
-        *p_dest = letter_char
-        return 1
+    let p_len: ptr[u8] = len_addr as ptr[u8]
+    let len_u8: u8 = *p_len
+    let len: int = len_u8 as int
+    
+    if len == 0:
+        return 0
         
-    # To demonstrate UTF-8 Unicode support:
-    # Let's map scancode 26 ('[' key) to the multi-byte Cyrillic character "ф" (UTF-8: 0xD1, 0x84)
-    if key == 26:
-        *p_dest = 209 as u8 # 0xD1
-        let dest_int: int = dest as int
-        let offset1: int = dest_int + 1
-        let p_dest1: ptr[u8] = offset1 as ptr[u8]
-        *p_dest1 = 132 as u8 # 0x84
-        return 2
+    # Copy layout bytes (up to 3 bytes) to dest
+    let mut i: int = 0
+    while i < len:
+        let src_addr: int = data_addr + i
+        let p_src: ptr[u8] = src_addr as ptr[u8]
+        let dest_addr: int = dest as int + i
+        let p_dest_byte: ptr[u8] = dest_addr as ptr[u8]
+        *p_dest_byte = *p_src
+        i = i + 1
         
-    return 0
+    return len
 
 # Polls the PS/2 keyboard controller. Returns scancode if key is ready, 0 otherwise.
 @unsafe

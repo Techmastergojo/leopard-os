@@ -84,6 +84,133 @@ entry:
   ret void
 }
 
+define i64 @"get_active_layout_addr"()
+{
+entry:
+  ret i64 4197632
+}
+
+define void @"define_key_bytes"(i8 %"scancode", i8 %"b0", i8 %"b1", i8 %"b2", i8 %"norm_len", i8 %"sb0", i8 %"sb1", i8 %"sb2", i8 %"shft_len")
+{
+entry:
+  %"scancode.1" = alloca i8
+  store i8 %"scancode", i8* %"scancode.1"
+  %"b0.1" = alloca i8
+  store i8 %"b0", i8* %"b0.1"
+  %"b1.1" = alloca i8
+  store i8 %"b1", i8* %"b1.1"
+  %"b2.1" = alloca i8
+  store i8 %"b2", i8* %"b2.1"
+  %"norm_len.1" = alloca i8
+  store i8 %"norm_len", i8* %"norm_len.1"
+  %"sb0.1" = alloca i8
+  store i8 %"sb0", i8* %"sb0.1"
+  %"sb1.1" = alloca i8
+  store i8 %"sb1", i8* %"sb1.1"
+  %"sb2.1" = alloca i8
+  store i8 %"sb2", i8* %"sb2.1"
+  %"shft_len.1" = alloca i8
+  store i8 %"shft_len", i8* %"shft_len.1"
+  %".20" = call i64 @"get_active_layout_addr"()
+  %"layout_base" = alloca i64
+  store i64 %".20", i64* %"layout_base"
+  %"scancode_val" = load i8, i8* %"scancode.1"
+  %".22" = zext i8 %"scancode_val" to i64
+  %"mul" = mul i64 %".22", 8
+  %"entry_offset" = alloca i64
+  store i64 %"mul", i64* %"entry_offset"
+  %"layout_base_val" = load i64, i64* %"layout_base"
+  %"entry_offset_val" = load i64, i64* %"entry_offset"
+  %"add" = add i64 %"layout_base_val", %"entry_offset_val"
+  %"entry_addr" = alloca i64
+  store i64 %"add", i64* %"entry_addr"
+  %"entry_addr_val" = load i64, i64* %"entry_addr"
+  %".25" = inttoptr i64 %"entry_addr_val" to i8*
+  %"p_len" = alloca i8*
+  store i8* %".25", i8** %"p_len"
+  %"norm_len_val" = load i8, i8* %"norm_len.1"
+  %"p_len_val" = load i8*, i8** %"p_len"
+  store i8 %"norm_len_val", i8* %"p_len_val"
+  %"entry_addr_val.1" = load i64, i64* %"entry_addr"
+  %"add.1" = add i64 %"entry_addr_val.1", 1
+  %"offset1" = alloca i64
+  store i64 %"add.1", i64* %"offset1"
+  %"offset1_val" = load i64, i64* %"offset1"
+  %".29" = inttoptr i64 %"offset1_val" to i8*
+  %"p_b0" = alloca i8*
+  store i8* %".29", i8** %"p_b0"
+  %"b0_val" = load i8, i8* %"b0.1"
+  %"p_b0_val" = load i8*, i8** %"p_b0"
+  store i8 %"b0_val", i8* %"p_b0_val"
+  %"entry_addr_val.2" = load i64, i64* %"entry_addr"
+  %"add.2" = add i64 %"entry_addr_val.2", 2
+  %"offset2" = alloca i64
+  store i64 %"add.2", i64* %"offset2"
+  %"offset2_val" = load i64, i64* %"offset2"
+  %".33" = inttoptr i64 %"offset2_val" to i8*
+  %"p_b1" = alloca i8*
+  store i8* %".33", i8** %"p_b1"
+  %"b1_val" = load i8, i8* %"b1.1"
+  %"p_b1_val" = load i8*, i8** %"p_b1"
+  store i8 %"b1_val", i8* %"p_b1_val"
+  %"entry_addr_val.3" = load i64, i64* %"entry_addr"
+  %"add.3" = add i64 %"entry_addr_val.3", 3
+  %"offset3" = alloca i64
+  store i64 %"add.3", i64* %"offset3"
+  %"offset3_val" = load i64, i64* %"offset3"
+  %".37" = inttoptr i64 %"offset3_val" to i8*
+  %"p_b2" = alloca i8*
+  store i8* %".37", i8** %"p_b2"
+  %"b2_val" = load i8, i8* %"b2.1"
+  %"p_b2_val" = load i8*, i8** %"p_b2"
+  store i8 %"b2_val", i8* %"p_b2_val"
+  %"entry_addr_val.4" = load i64, i64* %"entry_addr"
+  %"add.4" = add i64 %"entry_addr_val.4", 4
+  %"offset4" = alloca i64
+  store i64 %"add.4", i64* %"offset4"
+  %"offset4_val" = load i64, i64* %"offset4"
+  %".41" = inttoptr i64 %"offset4_val" to i8*
+  %"p_slen" = alloca i8*
+  store i8* %".41", i8** %"p_slen"
+  %"shft_len_val" = load i8, i8* %"shft_len.1"
+  %"p_slen_val" = load i8*, i8** %"p_slen"
+  store i8 %"shft_len_val", i8* %"p_slen_val"
+  %"entry_addr_val.5" = load i64, i64* %"entry_addr"
+  %"add.5" = add i64 %"entry_addr_val.5", 5
+  %"offset5" = alloca i64
+  store i64 %"add.5", i64* %"offset5"
+  %"offset5_val" = load i64, i64* %"offset5"
+  %".45" = inttoptr i64 %"offset5_val" to i8*
+  %"p_sb0" = alloca i8*
+  store i8* %".45", i8** %"p_sb0"
+  %"sb0_val" = load i8, i8* %"sb0.1"
+  %"p_sb0_val" = load i8*, i8** %"p_sb0"
+  store i8 %"sb0_val", i8* %"p_sb0_val"
+  %"entry_addr_val.6" = load i64, i64* %"entry_addr"
+  %"add.6" = add i64 %"entry_addr_val.6", 6
+  %"offset6" = alloca i64
+  store i64 %"add.6", i64* %"offset6"
+  %"offset6_val" = load i64, i64* %"offset6"
+  %".49" = inttoptr i64 %"offset6_val" to i8*
+  %"p_sb1" = alloca i8*
+  store i8* %".49", i8** %"p_sb1"
+  %"sb1_val" = load i8, i8* %"sb1.1"
+  %"p_sb1_val" = load i8*, i8** %"p_sb1"
+  store i8 %"sb1_val", i8* %"p_sb1_val"
+  %"entry_addr_val.7" = load i64, i64* %"entry_addr"
+  %"add.7" = add i64 %"entry_addr_val.7", 7
+  %"offset7" = alloca i64
+  store i64 %"add.7", i64* %"offset7"
+  %"offset7_val" = load i64, i64* %"offset7"
+  %".53" = inttoptr i64 %"offset7_val" to i8*
+  %"p_sb2" = alloca i8*
+  store i8* %".53", i8** %"p_sb2"
+  %"sb2_val" = load i8, i8* %"sb2.1"
+  %"p_sb2_val" = load i8*, i8** %"p_sb2"
+  store i8 %"sb2_val", i8* %"p_sb2_val"
+  ret void
+}
+
 define void @"init_keyboard"()
 {
 entry:
@@ -91,6 +218,434 @@ entry:
   call void @"set_shift_state"(i8 %".2")
   %".4" = trunc i64 0 to i8
   call void @"set_caps_state"(i8 %".4")
+  %".6" = call i64 @"get_active_layout_addr"()
+  %"layout_base" = alloca i64
+  store i64 %".6", i64* %"layout_base"
+  %"i" = alloca i64
+  store i64 0, i64* %"i"
+  br label %"while.cond"
+while.cond:
+  %"i_val" = load i64, i64* %"i"
+  %"lt" = icmp slt i64 %"i_val", 1024
+  br i1 %"lt", label %"while.body", label %"while.end"
+while.body:
+  %"layout_base_val" = load i64, i64* %"layout_base"
+  %"i_val.1" = load i64, i64* %"i"
+  %"add" = add i64 %"layout_base_val", %"i_val.1"
+  %"cell_addr" = alloca i64
+  store i64 %"add", i64* %"cell_addr"
+  %"cell_addr_val" = load i64, i64* %"cell_addr"
+  %".12" = inttoptr i64 %"cell_addr_val" to i8*
+  %"p_cell" = alloca i8*
+  store i8* %".12", i8** %"p_cell"
+  %".14" = trunc i64 0 to i8
+  %"p_cell_val" = load i8*, i8** %"p_cell"
+  store i8 %".14", i8* %"p_cell_val"
+  %"i_val.2" = load i64, i64* %"i"
+  %"add.1" = add i64 %"i_val.2", 1
+  store i64 %"add.1", i64* %"i"
+  br label %"while.cond"
+while.end:
+  %".18" = trunc i64 57 to i8
+  %".19" = trunc i64 32 to i8
+  %".20" = trunc i64 0 to i8
+  %".21" = trunc i64 0 to i8
+  %".22" = trunc i64 1 to i8
+  %".23" = trunc i64 32 to i8
+  %".24" = trunc i64 0 to i8
+  %".25" = trunc i64 0 to i8
+  %".26" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".18", i8 %".19", i8 %".20", i8 %".21", i8 %".22", i8 %".23", i8 %".24", i8 %".25", i8 %".26")
+  %".28" = trunc i64 28 to i8
+  %".29" = trunc i64 10 to i8
+  %".30" = trunc i64 0 to i8
+  %".31" = trunc i64 0 to i8
+  %".32" = trunc i64 1 to i8
+  %".33" = trunc i64 10 to i8
+  %".34" = trunc i64 0 to i8
+  %".35" = trunc i64 0 to i8
+  %".36" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".28", i8 %".29", i8 %".30", i8 %".31", i8 %".32", i8 %".33", i8 %".34", i8 %".35", i8 %".36")
+  %".38" = trunc i64 14 to i8
+  %".39" = trunc i64 8 to i8
+  %".40" = trunc i64 0 to i8
+  %".41" = trunc i64 0 to i8
+  %".42" = trunc i64 1 to i8
+  %".43" = trunc i64 8 to i8
+  %".44" = trunc i64 0 to i8
+  %".45" = trunc i64 0 to i8
+  %".46" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".38", i8 %".39", i8 %".40", i8 %".41", i8 %".42", i8 %".43", i8 %".44", i8 %".45", i8 %".46")
+  %".48" = trunc i64 2 to i8
+  %".49" = trunc i64 49 to i8
+  %".50" = trunc i64 0 to i8
+  %".51" = trunc i64 0 to i8
+  %".52" = trunc i64 1 to i8
+  %".53" = trunc i64 33 to i8
+  %".54" = trunc i64 0 to i8
+  %".55" = trunc i64 0 to i8
+  %".56" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".48", i8 %".49", i8 %".50", i8 %".51", i8 %".52", i8 %".53", i8 %".54", i8 %".55", i8 %".56")
+  %".58" = trunc i64 3 to i8
+  %".59" = trunc i64 50 to i8
+  %".60" = trunc i64 0 to i8
+  %".61" = trunc i64 0 to i8
+  %".62" = trunc i64 1 to i8
+  %".63" = trunc i64 64 to i8
+  %".64" = trunc i64 0 to i8
+  %".65" = trunc i64 0 to i8
+  %".66" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".58", i8 %".59", i8 %".60", i8 %".61", i8 %".62", i8 %".63", i8 %".64", i8 %".65", i8 %".66")
+  %".68" = trunc i64 4 to i8
+  %".69" = trunc i64 51 to i8
+  %".70" = trunc i64 0 to i8
+  %".71" = trunc i64 0 to i8
+  %".72" = trunc i64 1 to i8
+  %".73" = trunc i64 35 to i8
+  %".74" = trunc i64 0 to i8
+  %".75" = trunc i64 0 to i8
+  %".76" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".68", i8 %".69", i8 %".70", i8 %".71", i8 %".72", i8 %".73", i8 %".74", i8 %".75", i8 %".76")
+  %".78" = trunc i64 5 to i8
+  %".79" = trunc i64 52 to i8
+  %".80" = trunc i64 0 to i8
+  %".81" = trunc i64 0 to i8
+  %".82" = trunc i64 1 to i8
+  %".83" = trunc i64 36 to i8
+  %".84" = trunc i64 0 to i8
+  %".85" = trunc i64 0 to i8
+  %".86" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".78", i8 %".79", i8 %".80", i8 %".81", i8 %".82", i8 %".83", i8 %".84", i8 %".85", i8 %".86")
+  %".88" = trunc i64 6 to i8
+  %".89" = trunc i64 53 to i8
+  %".90" = trunc i64 0 to i8
+  %".91" = trunc i64 0 to i8
+  %".92" = trunc i64 1 to i8
+  %".93" = trunc i64 37 to i8
+  %".94" = trunc i64 0 to i8
+  %".95" = trunc i64 0 to i8
+  %".96" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".88", i8 %".89", i8 %".90", i8 %".91", i8 %".92", i8 %".93", i8 %".94", i8 %".95", i8 %".96")
+  %".98" = trunc i64 7 to i8
+  %".99" = trunc i64 54 to i8
+  %".100" = trunc i64 0 to i8
+  %".101" = trunc i64 0 to i8
+  %".102" = trunc i64 1 to i8
+  %".103" = trunc i64 94 to i8
+  %".104" = trunc i64 0 to i8
+  %".105" = trunc i64 0 to i8
+  %".106" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".98", i8 %".99", i8 %".100", i8 %".101", i8 %".102", i8 %".103", i8 %".104", i8 %".105", i8 %".106")
+  %".108" = trunc i64 8 to i8
+  %".109" = trunc i64 55 to i8
+  %".110" = trunc i64 0 to i8
+  %".111" = trunc i64 0 to i8
+  %".112" = trunc i64 1 to i8
+  %".113" = trunc i64 38 to i8
+  %".114" = trunc i64 0 to i8
+  %".115" = trunc i64 0 to i8
+  %".116" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".108", i8 %".109", i8 %".110", i8 %".111", i8 %".112", i8 %".113", i8 %".114", i8 %".115", i8 %".116")
+  %".118" = trunc i64 9 to i8
+  %".119" = trunc i64 56 to i8
+  %".120" = trunc i64 0 to i8
+  %".121" = trunc i64 0 to i8
+  %".122" = trunc i64 1 to i8
+  %".123" = trunc i64 42 to i8
+  %".124" = trunc i64 0 to i8
+  %".125" = trunc i64 0 to i8
+  %".126" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".118", i8 %".119", i8 %".120", i8 %".121", i8 %".122", i8 %".123", i8 %".124", i8 %".125", i8 %".126")
+  %".128" = trunc i64 10 to i8
+  %".129" = trunc i64 57 to i8
+  %".130" = trunc i64 0 to i8
+  %".131" = trunc i64 0 to i8
+  %".132" = trunc i64 1 to i8
+  %".133" = trunc i64 40 to i8
+  %".134" = trunc i64 0 to i8
+  %".135" = trunc i64 0 to i8
+  %".136" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".128", i8 %".129", i8 %".130", i8 %".131", i8 %".132", i8 %".133", i8 %".134", i8 %".135", i8 %".136")
+  %".138" = trunc i64 11 to i8
+  %".139" = trunc i64 48 to i8
+  %".140" = trunc i64 0 to i8
+  %".141" = trunc i64 0 to i8
+  %".142" = trunc i64 1 to i8
+  %".143" = trunc i64 41 to i8
+  %".144" = trunc i64 0 to i8
+  %".145" = trunc i64 0 to i8
+  %".146" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".138", i8 %".139", i8 %".140", i8 %".141", i8 %".142", i8 %".143", i8 %".144", i8 %".145", i8 %".146")
+  %".148" = trunc i64 16 to i8
+  %".149" = trunc i64 113 to i8
+  %".150" = trunc i64 0 to i8
+  %".151" = trunc i64 0 to i8
+  %".152" = trunc i64 1 to i8
+  %".153" = trunc i64 81 to i8
+  %".154" = trunc i64 0 to i8
+  %".155" = trunc i64 0 to i8
+  %".156" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".148", i8 %".149", i8 %".150", i8 %".151", i8 %".152", i8 %".153", i8 %".154", i8 %".155", i8 %".156")
+  %".158" = trunc i64 17 to i8
+  %".159" = trunc i64 119 to i8
+  %".160" = trunc i64 0 to i8
+  %".161" = trunc i64 0 to i8
+  %".162" = trunc i64 1 to i8
+  %".163" = trunc i64 87 to i8
+  %".164" = trunc i64 0 to i8
+  %".165" = trunc i64 0 to i8
+  %".166" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".158", i8 %".159", i8 %".160", i8 %".161", i8 %".162", i8 %".163", i8 %".164", i8 %".165", i8 %".166")
+  %".168" = trunc i64 18 to i8
+  %".169" = trunc i64 101 to i8
+  %".170" = trunc i64 0 to i8
+  %".171" = trunc i64 0 to i8
+  %".172" = trunc i64 1 to i8
+  %".173" = trunc i64 69 to i8
+  %".174" = trunc i64 0 to i8
+  %".175" = trunc i64 0 to i8
+  %".176" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".168", i8 %".169", i8 %".170", i8 %".171", i8 %".172", i8 %".173", i8 %".174", i8 %".175", i8 %".176")
+  %".178" = trunc i64 19 to i8
+  %".179" = trunc i64 114 to i8
+  %".180" = trunc i64 0 to i8
+  %".181" = trunc i64 0 to i8
+  %".182" = trunc i64 1 to i8
+  %".183" = trunc i64 82 to i8
+  %".184" = trunc i64 0 to i8
+  %".185" = trunc i64 0 to i8
+  %".186" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".178", i8 %".179", i8 %".180", i8 %".181", i8 %".182", i8 %".183", i8 %".184", i8 %".185", i8 %".186")
+  %".188" = trunc i64 20 to i8
+  %".189" = trunc i64 116 to i8
+  %".190" = trunc i64 0 to i8
+  %".191" = trunc i64 0 to i8
+  %".192" = trunc i64 1 to i8
+  %".193" = trunc i64 84 to i8
+  %".194" = trunc i64 0 to i8
+  %".195" = trunc i64 0 to i8
+  %".196" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".188", i8 %".189", i8 %".190", i8 %".191", i8 %".192", i8 %".193", i8 %".194", i8 %".195", i8 %".196")
+  %".198" = trunc i64 21 to i8
+  %".199" = trunc i64 121 to i8
+  %".200" = trunc i64 0 to i8
+  %".201" = trunc i64 0 to i8
+  %".202" = trunc i64 1 to i8
+  %".203" = trunc i64 89 to i8
+  %".204" = trunc i64 0 to i8
+  %".205" = trunc i64 0 to i8
+  %".206" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".198", i8 %".199", i8 %".200", i8 %".201", i8 %".202", i8 %".203", i8 %".204", i8 %".205", i8 %".206")
+  %".208" = trunc i64 22 to i8
+  %".209" = trunc i64 117 to i8
+  %".210" = trunc i64 0 to i8
+  %".211" = trunc i64 0 to i8
+  %".212" = trunc i64 1 to i8
+  %".213" = trunc i64 85 to i8
+  %".214" = trunc i64 0 to i8
+  %".215" = trunc i64 0 to i8
+  %".216" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".208", i8 %".209", i8 %".210", i8 %".211", i8 %".212", i8 %".213", i8 %".214", i8 %".215", i8 %".216")
+  %".218" = trunc i64 23 to i8
+  %".219" = trunc i64 105 to i8
+  %".220" = trunc i64 0 to i8
+  %".221" = trunc i64 0 to i8
+  %".222" = trunc i64 1 to i8
+  %".223" = trunc i64 73 to i8
+  %".224" = trunc i64 0 to i8
+  %".225" = trunc i64 0 to i8
+  %".226" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".218", i8 %".219", i8 %".220", i8 %".221", i8 %".222", i8 %".223", i8 %".224", i8 %".225", i8 %".226")
+  %".228" = trunc i64 24 to i8
+  %".229" = trunc i64 111 to i8
+  %".230" = trunc i64 0 to i8
+  %".231" = trunc i64 0 to i8
+  %".232" = trunc i64 1 to i8
+  %".233" = trunc i64 79 to i8
+  %".234" = trunc i64 0 to i8
+  %".235" = trunc i64 0 to i8
+  %".236" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".228", i8 %".229", i8 %".230", i8 %".231", i8 %".232", i8 %".233", i8 %".234", i8 %".235", i8 %".236")
+  %".238" = trunc i64 25 to i8
+  %".239" = trunc i64 112 to i8
+  %".240" = trunc i64 0 to i8
+  %".241" = trunc i64 0 to i8
+  %".242" = trunc i64 1 to i8
+  %".243" = trunc i64 80 to i8
+  %".244" = trunc i64 0 to i8
+  %".245" = trunc i64 0 to i8
+  %".246" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".238", i8 %".239", i8 %".240", i8 %".241", i8 %".242", i8 %".243", i8 %".244", i8 %".245", i8 %".246")
+  %".248" = trunc i64 30 to i8
+  %".249" = trunc i64 97 to i8
+  %".250" = trunc i64 0 to i8
+  %".251" = trunc i64 0 to i8
+  %".252" = trunc i64 1 to i8
+  %".253" = trunc i64 65 to i8
+  %".254" = trunc i64 0 to i8
+  %".255" = trunc i64 0 to i8
+  %".256" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".248", i8 %".249", i8 %".250", i8 %".251", i8 %".252", i8 %".253", i8 %".254", i8 %".255", i8 %".256")
+  %".258" = trunc i64 31 to i8
+  %".259" = trunc i64 115 to i8
+  %".260" = trunc i64 0 to i8
+  %".261" = trunc i64 0 to i8
+  %".262" = trunc i64 1 to i8
+  %".263" = trunc i64 83 to i8
+  %".264" = trunc i64 0 to i8
+  %".265" = trunc i64 0 to i8
+  %".266" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".258", i8 %".259", i8 %".260", i8 %".261", i8 %".262", i8 %".263", i8 %".264", i8 %".265", i8 %".266")
+  %".268" = trunc i64 32 to i8
+  %".269" = trunc i64 100 to i8
+  %".270" = trunc i64 0 to i8
+  %".271" = trunc i64 0 to i8
+  %".272" = trunc i64 1 to i8
+  %".273" = trunc i64 68 to i8
+  %".274" = trunc i64 0 to i8
+  %".275" = trunc i64 0 to i8
+  %".276" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".268", i8 %".269", i8 %".270", i8 %".271", i8 %".272", i8 %".273", i8 %".274", i8 %".275", i8 %".276")
+  %".278" = trunc i64 33 to i8
+  %".279" = trunc i64 102 to i8
+  %".280" = trunc i64 0 to i8
+  %".281" = trunc i64 0 to i8
+  %".282" = trunc i64 1 to i8
+  %".283" = trunc i64 70 to i8
+  %".284" = trunc i64 0 to i8
+  %".285" = trunc i64 0 to i8
+  %".286" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".278", i8 %".279", i8 %".280", i8 %".281", i8 %".282", i8 %".283", i8 %".284", i8 %".285", i8 %".286")
+  %".288" = trunc i64 34 to i8
+  %".289" = trunc i64 103 to i8
+  %".290" = trunc i64 0 to i8
+  %".291" = trunc i64 0 to i8
+  %".292" = trunc i64 1 to i8
+  %".293" = trunc i64 71 to i8
+  %".294" = trunc i64 0 to i8
+  %".295" = trunc i64 0 to i8
+  %".296" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".288", i8 %".289", i8 %".290", i8 %".291", i8 %".292", i8 %".293", i8 %".294", i8 %".295", i8 %".296")
+  %".298" = trunc i64 35 to i8
+  %".299" = trunc i64 104 to i8
+  %".300" = trunc i64 0 to i8
+  %".301" = trunc i64 0 to i8
+  %".302" = trunc i64 1 to i8
+  %".303" = trunc i64 72 to i8
+  %".304" = trunc i64 0 to i8
+  %".305" = trunc i64 0 to i8
+  %".306" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".298", i8 %".299", i8 %".300", i8 %".301", i8 %".302", i8 %".303", i8 %".304", i8 %".305", i8 %".306")
+  %".308" = trunc i64 36 to i8
+  %".309" = trunc i64 106 to i8
+  %".310" = trunc i64 0 to i8
+  %".311" = trunc i64 0 to i8
+  %".312" = trunc i64 1 to i8
+  %".313" = trunc i64 74 to i8
+  %".314" = trunc i64 0 to i8
+  %".315" = trunc i64 0 to i8
+  %".316" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".308", i8 %".309", i8 %".310", i8 %".311", i8 %".312", i8 %".313", i8 %".314", i8 %".315", i8 %".316")
+  %".318" = trunc i64 37 to i8
+  %".319" = trunc i64 107 to i8
+  %".320" = trunc i64 0 to i8
+  %".321" = trunc i64 0 to i8
+  %".322" = trunc i64 1 to i8
+  %".323" = trunc i64 75 to i8
+  %".324" = trunc i64 0 to i8
+  %".325" = trunc i64 0 to i8
+  %".326" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".318", i8 %".319", i8 %".320", i8 %".321", i8 %".322", i8 %".323", i8 %".324", i8 %".325", i8 %".326")
+  %".328" = trunc i64 38 to i8
+  %".329" = trunc i64 108 to i8
+  %".330" = trunc i64 0 to i8
+  %".331" = trunc i64 0 to i8
+  %".332" = trunc i64 1 to i8
+  %".333" = trunc i64 76 to i8
+  %".334" = trunc i64 0 to i8
+  %".335" = trunc i64 0 to i8
+  %".336" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".328", i8 %".329", i8 %".330", i8 %".331", i8 %".332", i8 %".333", i8 %".334", i8 %".335", i8 %".336")
+  %".338" = trunc i64 44 to i8
+  %".339" = trunc i64 122 to i8
+  %".340" = trunc i64 0 to i8
+  %".341" = trunc i64 0 to i8
+  %".342" = trunc i64 1 to i8
+  %".343" = trunc i64 90 to i8
+  %".344" = trunc i64 0 to i8
+  %".345" = trunc i64 0 to i8
+  %".346" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".338", i8 %".339", i8 %".340", i8 %".341", i8 %".342", i8 %".343", i8 %".344", i8 %".345", i8 %".346")
+  %".348" = trunc i64 45 to i8
+  %".349" = trunc i64 120 to i8
+  %".350" = trunc i64 0 to i8
+  %".351" = trunc i64 0 to i8
+  %".352" = trunc i64 1 to i8
+  %".353" = trunc i64 88 to i8
+  %".354" = trunc i64 0 to i8
+  %".355" = trunc i64 0 to i8
+  %".356" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".348", i8 %".349", i8 %".350", i8 %".351", i8 %".352", i8 %".353", i8 %".354", i8 %".355", i8 %".356")
+  %".358" = trunc i64 46 to i8
+  %".359" = trunc i64 99 to i8
+  %".360" = trunc i64 0 to i8
+  %".361" = trunc i64 0 to i8
+  %".362" = trunc i64 1 to i8
+  %".363" = trunc i64 67 to i8
+  %".364" = trunc i64 0 to i8
+  %".365" = trunc i64 0 to i8
+  %".366" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".358", i8 %".359", i8 %".360", i8 %".361", i8 %".362", i8 %".363", i8 %".364", i8 %".365", i8 %".366")
+  %".368" = trunc i64 47 to i8
+  %".369" = trunc i64 118 to i8
+  %".370" = trunc i64 0 to i8
+  %".371" = trunc i64 0 to i8
+  %".372" = trunc i64 1 to i8
+  %".373" = trunc i64 86 to i8
+  %".374" = trunc i64 0 to i8
+  %".375" = trunc i64 0 to i8
+  %".376" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".368", i8 %".369", i8 %".370", i8 %".371", i8 %".372", i8 %".373", i8 %".374", i8 %".375", i8 %".376")
+  %".378" = trunc i64 48 to i8
+  %".379" = trunc i64 98 to i8
+  %".380" = trunc i64 0 to i8
+  %".381" = trunc i64 0 to i8
+  %".382" = trunc i64 1 to i8
+  %".383" = trunc i64 66 to i8
+  %".384" = trunc i64 0 to i8
+  %".385" = trunc i64 0 to i8
+  %".386" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".378", i8 %".379", i8 %".380", i8 %".381", i8 %".382", i8 %".383", i8 %".384", i8 %".385", i8 %".386")
+  %".388" = trunc i64 49 to i8
+  %".389" = trunc i64 110 to i8
+  %".390" = trunc i64 0 to i8
+  %".391" = trunc i64 0 to i8
+  %".392" = trunc i64 1 to i8
+  %".393" = trunc i64 78 to i8
+  %".394" = trunc i64 0 to i8
+  %".395" = trunc i64 0 to i8
+  %".396" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".388", i8 %".389", i8 %".390", i8 %".391", i8 %".392", i8 %".393", i8 %".394", i8 %".395", i8 %".396")
+  %".398" = trunc i64 50 to i8
+  %".399" = trunc i64 109 to i8
+  %".400" = trunc i64 0 to i8
+  %".401" = trunc i64 0 to i8
+  %".402" = trunc i64 1 to i8
+  %".403" = trunc i64 77 to i8
+  %".404" = trunc i64 0 to i8
+  %".405" = trunc i64 0 to i8
+  %".406" = trunc i64 1 to i8
+  call void @"define_key_bytes"(i8 %".398", i8 %".399", i8 %".400", i8 %".401", i8 %".402", i8 %".403", i8 %".404", i8 %".405", i8 %".406")
+  %".408" = trunc i64 26 to i8
+  %".409" = trunc i64 209 to i8
+  %".410" = trunc i64 132 to i8
+  %".411" = trunc i64 0 to i8
+  %".412" = trunc i64 2 to i8
+  %".413" = trunc i64 209 to i8
+  %".414" = trunc i64 132 to i8
+  %".415" = trunc i64 0 to i8
+  %".416" = trunc i64 2 to i8
+  call void @"define_key_bytes"(i8 %".408", i8 %".409", i8 %".410", i8 %".411", i8 %".412", i8 %".413", i8 %".414", i8 %".415", i8 %".416")
   ret void
 }
 
@@ -221,15 +776,29 @@ if.then.10:
   %"eq.11" = icmp eq i8 %"caps_val.1", %".61"
   br i1 %"eq.11", label %"if.then.11", label %"if.merge.11"
 if.merge.10:
-  %".67" = trunc i64 0 to i8
-  %"val" = alloca i8
-  store i8 %".67", i8* %"val"
-  %".69" = trunc i64 0 to i8
-  %"is_valid" = alloca i8
-  store i8 %".69", i8* %"is_valid"
+  %".67" = call i64 @"get_active_layout_addr"()
+  %"layout_base" = alloca i64
+  store i64 %".67", i64* %"layout_base"
   %"key_val.3" = load i64, i64* %"key"
-  %"eq.12" = icmp eq i64 %"key_val.3", 57
-  br i1 %"eq.12", label %"if.then.12", label %"if.else.3"
+  %"mul" = mul i64 %"key_val.3", 8
+  %"entry_offset" = alloca i64
+  store i64 %"mul", i64* %"entry_offset"
+  %"layout_base_val" = load i64, i64* %"layout_base"
+  %"entry_offset_val" = load i64, i64* %"entry_offset"
+  %"add" = add i64 %"layout_base_val", %"entry_offset_val"
+  %"entry_addr" = alloca i64
+  store i64 %"add", i64* %"entry_addr"
+  %"entry_addr_val" = load i64, i64* %"entry_addr"
+  %"len_addr" = alloca i64
+  store i64 %"entry_addr_val", i64* %"len_addr"
+  %"entry_addr_val.1" = load i64, i64* %"entry_addr"
+  %"add.1" = add i64 %"entry_addr_val.1", 1
+  %"data_addr" = alloca i64
+  store i64 %"add.1", i64* %"data_addr"
+  %"shift_active_val" = load i8, i8* %"shift_active"
+  %".73" = trunc i64 1 to i8
+  %"eq.12" = icmp eq i8 %"shift_active_val", %".73"
+  br i1 %"eq.12", label %"if.then.12", label %"if.merge.12"
 if.then.11:
   %".63" = trunc i64 1 to i8
   store i8 %".63", i8* %"shift_active"
@@ -237,434 +806,71 @@ if.then.11:
 if.merge.11:
   br label %"if.merge.10"
 if.then.12:
-  %".72" = trunc i64 32 to i8
-  store i8 %".72", i8* %"val"
-  %".74" = trunc i64 1 to i8
-  store i8 %".74", i8* %"is_valid"
+  %"entry_addr_val.2" = load i64, i64* %"entry_addr"
+  %"add.2" = add i64 %"entry_addr_val.2", 4
+  store i64 %"add.2", i64* %"len_addr"
+  %"entry_addr_val.3" = load i64, i64* %"entry_addr"
+  %"add.3" = add i64 %"entry_addr_val.3", 5
+  store i64 %"add.3", i64* %"data_addr"
   br label %"if.merge.12"
 if.merge.12:
-  %"is_valid_val" = load i8, i8* %"is_valid"
-  %".89" = trunc i64 1 to i8
-  %"eq.15" = icmp eq i8 %"is_valid_val", %".89"
-  br i1 %"eq.15", label %"if.then.13", label %"if.merge.13"
-if.else.3:
-  %"key_val.4" = load i64, i64* %"key"
-  %"eq.13" = icmp eq i64 %"key_val.4", 28
-  br i1 %"eq.13", label %"elif.then.0", label %"elif.else.0"
-elif.then.0:
-  %".78" = trunc i64 10 to i8
-  store i8 %".78", i8* %"val"
-  %".80" = trunc i64 1 to i8
-  store i8 %".80", i8* %"is_valid"
-  br label %"if.merge.12"
-elif.else.0:
-  %"key_val.5" = load i64, i64* %"key"
-  %"eq.14" = icmp eq i64 %"key_val.5", 14
-  br i1 %"eq.14", label %"elif.then.1", label %"if.merge.12"
-elif.then.1:
-  %".84" = trunc i64 8 to i8
-  store i8 %".84", i8* %"val"
-  %".86" = trunc i64 1 to i8
-  store i8 %".86", i8* %"is_valid"
-  br label %"if.merge.12"
+  %"len_addr_val" = load i64, i64* %"len_addr"
+  %".78" = inttoptr i64 %"len_addr_val" to i8*
+  %"p_len" = alloca i8*
+  store i8* %".78", i8** %"p_len"
+  %"p_len_val" = load i8*, i8** %"p_len"
+  %".80" = load i8, i8* %"p_len_val"
+  %"len_u8" = alloca i8
+  store i8 %".80", i8* %"len_u8"
+  %"len_u8_val" = load i8, i8* %"len_u8"
+  %".82" = zext i8 %"len_u8_val" to i64
+  %"len" = alloca i64
+  store i64 %".82", i64* %"len"
+  %"len_val" = load i64, i64* %"len"
+  %"eq.13" = icmp eq i64 %"len_val", 0
+  br i1 %"eq.13", label %"if.then.13", label %"if.merge.13"
 if.then.13:
-  %"val_val" = load i8, i8* %"val"
-  %"p_dest_val" = load i8*, i8** %"p_dest"
-  store i8 %"val_val", i8* %"p_dest_val"
-  ret i64 1
-if.merge.13:
-  %"key_val.6" = load i64, i64* %"key"
-  %"gt" = icmp sgt i64 %"key_val.6", 1
-  br i1 %"gt", label %"if.then.14", label %"if.merge.14"
-if.then.14:
-  %"key_val.7" = load i64, i64* %"key"
-  %"lt" = icmp slt i64 %"key_val.7", 12
-  br i1 %"lt", label %"if.then.15", label %"if.merge.15"
-if.merge.14:
-  %".152" = trunc i64 0 to i8
-  %"letter_char" = alloca i8
-  store i8 %".152", i8* %"letter_char"
-  %".154" = trunc i64 1 to i8
-  %"is_letter" = alloca i8
-  store i8 %".154", i8* %"is_letter"
-  %"key_val.20" = load i64, i64* %"key"
-  %"eq.28" = icmp eq i64 %"key_val.20", 16
-  br i1 %"eq.28", label %"if.then.19", label %"if.else.7"
-if.then.15:
-  %".95" = trunc i64 0 to i8
-  %"num_val" = alloca i8
-  store i8 %".95", i8* %"num_val"
-  %"shift_active_val" = load i8, i8* %"shift_active"
-  %".97" = trunc i64 1 to i8
-  %"eq.16" = icmp eq i8 %"shift_active_val", %".97"
-  br i1 %"eq.16", label %"if.then.16", label %"if.else.4"
-if.merge.15:
-  br label %"if.merge.14"
-if.then.16:
-  %"key_val.8" = load i64, i64* %"key"
-  %"eq.17" = icmp eq i64 %"key_val.8", 2
-  br i1 %"eq.17", label %"if.then.17", label %"if.else.5"
-if.merge.16:
-  %"num_val_val" = load i8, i8* %"num_val"
-  %"p_dest_val.1" = load i8*, i8** %"p_dest"
-  store i8 %"num_val_val", i8* %"p_dest_val.1"
-  ret i64 1
-if.else.4:
-  %"key_val.18" = load i64, i64* %"key"
-  %"eq.27" = icmp eq i64 %"key_val.18", 11
-  br i1 %"eq.27", label %"if.then.18", label %"if.else.6"
-if.then.17:
-  %".100" = trunc i64 33 to i8
-  store i8 %".100", i8* %"num_val"
-  br label %"if.merge.17"
-if.merge.17:
-  br label %"if.merge.16"
-if.else.5:
-  %"key_val.9" = load i64, i64* %"key"
-  %"eq.18" = icmp eq i64 %"key_val.9", 3
-  br i1 %"eq.18", label %"elif.then.0.1", label %"elif.else.0.1"
-elif.then.0.1:
-  %".104" = trunc i64 64 to i8
-  store i8 %".104", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.0.1:
-  %"key_val.10" = load i64, i64* %"key"
-  %"eq.19" = icmp eq i64 %"key_val.10", 4
-  br i1 %"eq.19", label %"elif.then.1.1", label %"elif.else.1"
-elif.then.1.1:
-  %".108" = trunc i64 35 to i8
-  store i8 %".108", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.1:
-  %"key_val.11" = load i64, i64* %"key"
-  %"eq.20" = icmp eq i64 %"key_val.11", 5
-  br i1 %"eq.20", label %"elif.then.2", label %"elif.else.2"
-elif.then.2:
-  %".112" = trunc i64 36 to i8
-  store i8 %".112", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.2:
-  %"key_val.12" = load i64, i64* %"key"
-  %"eq.21" = icmp eq i64 %"key_val.12", 6
-  br i1 %"eq.21", label %"elif.then.3", label %"elif.else.3"
-elif.then.3:
-  %".116" = trunc i64 37 to i8
-  store i8 %".116", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.3:
-  %"key_val.13" = load i64, i64* %"key"
-  %"eq.22" = icmp eq i64 %"key_val.13", 7
-  br i1 %"eq.22", label %"elif.then.4", label %"elif.else.4"
-elif.then.4:
-  %".120" = trunc i64 94 to i8
-  store i8 %".120", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.4:
-  %"key_val.14" = load i64, i64* %"key"
-  %"eq.23" = icmp eq i64 %"key_val.14", 8
-  br i1 %"eq.23", label %"elif.then.5", label %"elif.else.5"
-elif.then.5:
-  %".124" = trunc i64 38 to i8
-  store i8 %".124", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.5:
-  %"key_val.15" = load i64, i64* %"key"
-  %"eq.24" = icmp eq i64 %"key_val.15", 9
-  br i1 %"eq.24", label %"elif.then.6", label %"elif.else.6"
-elif.then.6:
-  %".128" = trunc i64 42 to i8
-  store i8 %".128", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.6:
-  %"key_val.16" = load i64, i64* %"key"
-  %"eq.25" = icmp eq i64 %"key_val.16", 10
-  br i1 %"eq.25", label %"elif.then.7", label %"elif.else.7"
-elif.then.7:
-  %".132" = trunc i64 40 to i8
-  store i8 %".132", i8* %"num_val"
-  br label %"if.merge.17"
-elif.else.7:
-  %"key_val.17" = load i64, i64* %"key"
-  %"eq.26" = icmp eq i64 %"key_val.17", 11
-  br i1 %"eq.26", label %"elif.then.8", label %"if.merge.17"
-elif.then.8:
-  %".136" = trunc i64 41 to i8
-  store i8 %".136", i8* %"num_val"
-  br label %"if.merge.17"
-if.then.18:
-  %".141" = trunc i64 48 to i8
-  store i8 %".141", i8* %"num_val"
-  br label %"if.merge.18"
-if.merge.18:
-  br label %"if.merge.16"
-if.else.6:
-  %"key_val.19" = load i64, i64* %"key"
-  %"add" = add i64 %"key_val.19", 47
-  %"temp_code" = alloca i64
-  store i64 %"add", i64* %"temp_code"
-  %"temp_code_val" = load i64, i64* %"temp_code"
-  %".145" = trunc i64 %"temp_code_val" to i8
-  store i8 %".145", i8* %"num_val"
-  br label %"if.merge.18"
-if.then.19:
-  %".157" = trunc i64 113 to i8
-  store i8 %".157", i8* %"letter_char"
-  br label %"if.merge.19"
-if.merge.19:
-  %"is_letter_val" = load i8, i8* %"is_letter"
-  %".263" = trunc i64 1 to i8
-  %"eq.54" = icmp eq i8 %"is_letter_val", %".263"
-  br i1 %"eq.54", label %"if.then.20", label %"if.merge.20"
-if.else.7:
-  %"key_val.21" = load i64, i64* %"key"
-  %"eq.29" = icmp eq i64 %"key_val.21", 17
-  br i1 %"eq.29", label %"elif.then.0.2", label %"elif.else.0.2"
-elif.then.0.2:
-  %".161" = trunc i64 119 to i8
-  store i8 %".161", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.0.2:
-  %"key_val.22" = load i64, i64* %"key"
-  %"eq.30" = icmp eq i64 %"key_val.22", 18
-  br i1 %"eq.30", label %"elif.then.1.2", label %"elif.else.1.1"
-elif.then.1.2:
-  %".165" = trunc i64 101 to i8
-  store i8 %".165", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.1.1:
-  %"key_val.23" = load i64, i64* %"key"
-  %"eq.31" = icmp eq i64 %"key_val.23", 19
-  br i1 %"eq.31", label %"elif.then.2.1", label %"elif.else.2.1"
-elif.then.2.1:
-  %".169" = trunc i64 114 to i8
-  store i8 %".169", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.2.1:
-  %"key_val.24" = load i64, i64* %"key"
-  %"eq.32" = icmp eq i64 %"key_val.24", 20
-  br i1 %"eq.32", label %"elif.then.3.1", label %"elif.else.3.1"
-elif.then.3.1:
-  %".173" = trunc i64 116 to i8
-  store i8 %".173", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.3.1:
-  %"key_val.25" = load i64, i64* %"key"
-  %"eq.33" = icmp eq i64 %"key_val.25", 21
-  br i1 %"eq.33", label %"elif.then.4.1", label %"elif.else.4.1"
-elif.then.4.1:
-  %".177" = trunc i64 121 to i8
-  store i8 %".177", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.4.1:
-  %"key_val.26" = load i64, i64* %"key"
-  %"eq.34" = icmp eq i64 %"key_val.26", 22
-  br i1 %"eq.34", label %"elif.then.5.1", label %"elif.else.5.1"
-elif.then.5.1:
-  %".181" = trunc i64 117 to i8
-  store i8 %".181", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.5.1:
-  %"key_val.27" = load i64, i64* %"key"
-  %"eq.35" = icmp eq i64 %"key_val.27", 23
-  br i1 %"eq.35", label %"elif.then.6.1", label %"elif.else.6.1"
-elif.then.6.1:
-  %".185" = trunc i64 105 to i8
-  store i8 %".185", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.6.1:
-  %"key_val.28" = load i64, i64* %"key"
-  %"eq.36" = icmp eq i64 %"key_val.28", 24
-  br i1 %"eq.36", label %"elif.then.7.1", label %"elif.else.7.1"
-elif.then.7.1:
-  %".189" = trunc i64 111 to i8
-  store i8 %".189", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.7.1:
-  %"key_val.29" = load i64, i64* %"key"
-  %"eq.37" = icmp eq i64 %"key_val.29", 25
-  br i1 %"eq.37", label %"elif.then.8.1", label %"elif.else.8"
-elif.then.8.1:
-  %".193" = trunc i64 112 to i8
-  store i8 %".193", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.8:
-  %"key_val.30" = load i64, i64* %"key"
-  %"eq.38" = icmp eq i64 %"key_val.30", 30
-  br i1 %"eq.38", label %"elif.then.9", label %"elif.else.9"
-elif.then.9:
-  %".197" = trunc i64 97 to i8
-  store i8 %".197", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.9:
-  %"key_val.31" = load i64, i64* %"key"
-  %"eq.39" = icmp eq i64 %"key_val.31", 31
-  br i1 %"eq.39", label %"elif.then.10", label %"elif.else.10"
-elif.then.10:
-  %".201" = trunc i64 115 to i8
-  store i8 %".201", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.10:
-  %"key_val.32" = load i64, i64* %"key"
-  %"eq.40" = icmp eq i64 %"key_val.32", 32
-  br i1 %"eq.40", label %"elif.then.11", label %"elif.else.11"
-elif.then.11:
-  %".205" = trunc i64 100 to i8
-  store i8 %".205", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.11:
-  %"key_val.33" = load i64, i64* %"key"
-  %"eq.41" = icmp eq i64 %"key_val.33", 33
-  br i1 %"eq.41", label %"elif.then.12", label %"elif.else.12"
-elif.then.12:
-  %".209" = trunc i64 102 to i8
-  store i8 %".209", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.12:
-  %"key_val.34" = load i64, i64* %"key"
-  %"eq.42" = icmp eq i64 %"key_val.34", 34
-  br i1 %"eq.42", label %"elif.then.13", label %"elif.else.13"
-elif.then.13:
-  %".213" = trunc i64 103 to i8
-  store i8 %".213", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.13:
-  %"key_val.35" = load i64, i64* %"key"
-  %"eq.43" = icmp eq i64 %"key_val.35", 35
-  br i1 %"eq.43", label %"elif.then.14", label %"elif.else.14"
-elif.then.14:
-  %".217" = trunc i64 104 to i8
-  store i8 %".217", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.14:
-  %"key_val.36" = load i64, i64* %"key"
-  %"eq.44" = icmp eq i64 %"key_val.36", 36
-  br i1 %"eq.44", label %"elif.then.15", label %"elif.else.15"
-elif.then.15:
-  %".221" = trunc i64 106 to i8
-  store i8 %".221", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.15:
-  %"key_val.37" = load i64, i64* %"key"
-  %"eq.45" = icmp eq i64 %"key_val.37", 37
-  br i1 %"eq.45", label %"elif.then.16", label %"elif.else.16"
-elif.then.16:
-  %".225" = trunc i64 107 to i8
-  store i8 %".225", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.16:
-  %"key_val.38" = load i64, i64* %"key"
-  %"eq.46" = icmp eq i64 %"key_val.38", 38
-  br i1 %"eq.46", label %"elif.then.17", label %"elif.else.17"
-elif.then.17:
-  %".229" = trunc i64 108 to i8
-  store i8 %".229", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.17:
-  %"key_val.39" = load i64, i64* %"key"
-  %"eq.47" = icmp eq i64 %"key_val.39", 44
-  br i1 %"eq.47", label %"elif.then.18", label %"elif.else.18"
-elif.then.18:
-  %".233" = trunc i64 122 to i8
-  store i8 %".233", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.18:
-  %"key_val.40" = load i64, i64* %"key"
-  %"eq.48" = icmp eq i64 %"key_val.40", 45
-  br i1 %"eq.48", label %"elif.then.19", label %"elif.else.19"
-elif.then.19:
-  %".237" = trunc i64 120 to i8
-  store i8 %".237", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.19:
-  %"key_val.41" = load i64, i64* %"key"
-  %"eq.49" = icmp eq i64 %"key_val.41", 46
-  br i1 %"eq.49", label %"elif.then.20", label %"elif.else.20"
-elif.then.20:
-  %".241" = trunc i64 99 to i8
-  store i8 %".241", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.20:
-  %"key_val.42" = load i64, i64* %"key"
-  %"eq.50" = icmp eq i64 %"key_val.42", 47
-  br i1 %"eq.50", label %"elif.then.21", label %"elif.else.21"
-elif.then.21:
-  %".245" = trunc i64 118 to i8
-  store i8 %".245", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.21:
-  %"key_val.43" = load i64, i64* %"key"
-  %"eq.51" = icmp eq i64 %"key_val.43", 48
-  br i1 %"eq.51", label %"elif.then.22", label %"elif.else.22"
-elif.then.22:
-  %".249" = trunc i64 98 to i8
-  store i8 %".249", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.22:
-  %"key_val.44" = load i64, i64* %"key"
-  %"eq.52" = icmp eq i64 %"key_val.44", 49
-  br i1 %"eq.52", label %"elif.then.23", label %"elif.else.23"
-elif.then.23:
-  %".253" = trunc i64 110 to i8
-  store i8 %".253", i8* %"letter_char"
-  br label %"if.merge.19"
-elif.else.23:
-  %"key_val.45" = load i64, i64* %"key"
-  %"eq.53" = icmp eq i64 %"key_val.45", 50
-  br i1 %"eq.53", label %"elif.then.24", label %"else"
-elif.then.24:
-  %".257" = trunc i64 109 to i8
-  store i8 %".257", i8* %"letter_char"
-  br label %"if.merge.19"
-else:
-  %".260" = trunc i64 0 to i8
-  store i8 %".260", i8* %"is_letter"
-  br label %"if.merge.19"
-if.then.20:
-  %"shift_active_val.1" = load i8, i8* %"shift_active"
-  %".265" = trunc i64 1 to i8
-  %"eq.55" = icmp eq i8 %"shift_active_val.1", %".265"
-  br i1 %"eq.55", label %"if.then.21", label %"if.merge.21"
-if.merge.20:
-  %"key_val.46" = load i64, i64* %"key"
-  %"eq.56" = icmp eq i64 %"key_val.46", 26
-  br i1 %"eq.56", label %"if.then.22", label %"if.merge.22"
-if.then.21:
-  %"letter_char_val" = load i8, i8* %"letter_char"
-  %".267" = zext i8 %"letter_char_val" to i64
-  %"sub" = sub i64 %".267", 32
-  %"temp_upper" = alloca i64
-  store i64 %"sub", i64* %"temp_upper"
-  %"temp_upper_val" = load i64, i64* %"temp_upper"
-  %".269" = trunc i64 %"temp_upper_val" to i8
-  store i8 %".269", i8* %"letter_char"
-  br label %"if.merge.21"
-if.merge.21:
-  %"letter_char_val.1" = load i8, i8* %"letter_char"
-  %"p_dest_val.2" = load i8*, i8** %"p_dest"
-  store i8 %"letter_char_val.1", i8* %"p_dest_val.2"
-  ret i64 1
-if.then.22:
-  %".275" = trunc i64 209 to i8
-  %"p_dest_val.3" = load i8*, i8** %"p_dest"
-  store i8 %".275", i8* %"p_dest_val.3"
-  %"dest_val.1" = load i8*, i8** %"dest.1"
-  %".277" = ptrtoint i8* %"dest_val.1" to i64
-  %"dest_int" = alloca i64
-  store i64 %".277", i64* %"dest_int"
-  %"dest_int_val" = load i64, i64* %"dest_int"
-  %"add.1" = add i64 %"dest_int_val", 1
-  %"offset1" = alloca i64
-  store i64 %"add.1", i64* %"offset1"
-  %"offset1_val" = load i64, i64* %"offset1"
-  %".280" = inttoptr i64 %"offset1_val" to i8*
-  %"p_dest1" = alloca i8*
-  store i8* %".280", i8** %"p_dest1"
-  %".282" = trunc i64 132 to i8
-  %"p_dest1_val" = load i8*, i8** %"p_dest1"
-  store i8 %".282", i8* %"p_dest1_val"
-  ret i64 2
-if.merge.22:
   ret i64 0
+if.merge.13:
+  %"i" = alloca i64
+  store i64 0, i64* %"i"
+  br label %"while.cond"
+while.cond:
+  %"i_val" = load i64, i64* %"i"
+  %"len_val.1" = load i64, i64* %"len"
+  %"lt" = icmp slt i64 %"i_val", %"len_val.1"
+  br i1 %"lt", label %"while.body", label %"while.end"
+while.body:
+  %"data_addr_val" = load i64, i64* %"data_addr"
+  %"i_val.1" = load i64, i64* %"i"
+  %"add.4" = add i64 %"data_addr_val", %"i_val.1"
+  %"src_addr" = alloca i64
+  store i64 %"add.4", i64* %"src_addr"
+  %"src_addr_val" = load i64, i64* %"src_addr"
+  %".90" = inttoptr i64 %"src_addr_val" to i8*
+  %"p_src" = alloca i8*
+  store i8* %".90", i8** %"p_src"
+  %"dest_val.1" = load i8*, i8** %"dest.1"
+  %".92" = ptrtoint i8* %"dest_val.1" to i64
+  %"i_val.2" = load i64, i64* %"i"
+  %"add.5" = add i64 %".92", %"i_val.2"
+  %"dest_addr" = alloca i64
+  store i64 %"add.5", i64* %"dest_addr"
+  %"dest_addr_val" = load i64, i64* %"dest_addr"
+  %".94" = inttoptr i64 %"dest_addr_val" to i8*
+  %"p_dest_byte" = alloca i8*
+  store i8* %".94", i8** %"p_dest_byte"
+  %"p_src_val" = load i8*, i8** %"p_src"
+  %".96" = load i8, i8* %"p_src_val"
+  %"p_dest_byte_val" = load i8*, i8** %"p_dest_byte"
+  store i8 %".96", i8* %"p_dest_byte_val"
+  %"i_val.3" = load i64, i64* %"i"
+  %"add.6" = add i64 %"i_val.3", 1
+  store i64 %"add.6", i64* %"i"
+  br label %"while.cond"
+while.end:
+  %"len_val.2" = load i64, i64* %"len"
+  ret i64 %"len_val.2"
 }
 
 define i8 @"poll_keyboard"()
