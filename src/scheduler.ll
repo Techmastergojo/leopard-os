@@ -322,6 +322,8 @@ entry:
 
 declare void @"switch_context"(i8* %".1", i64 %".2", i64 %".3")
 
+declare i64 @"get_cr3"()
+
 define void @"init_scheduler"()
 {
 entry:
@@ -345,12 +347,11 @@ while.end:
   call void @"set_task_id"(i64 0, i64 0)
   call void @"set_task_state"(i64 0, i64 2)
   call void @"set_task_cap"(i64 0, i64 15)
+  %".13" = call i64 @"get_cr3"()
   %"cr3_val" = alloca i64
-  store i64 0, i64* %"cr3_val"
+  store i64 %".13", i64* %"cr3_val"
   %"cr3_val_val" = load i64, i64* %"cr3_val"
-  %".14" = call i64 asm sideeffect "mov %cr3, $0", "=r,~{memory},~{dirflag},~{fpsr},~{flags}"()
-  %"cr3_val_val.1" = load i64, i64* %"cr3_val"
-  call void @"set_task_cr3"(i64 0, i64 %"cr3_val_val.1")
+  call void @"set_task_cr3"(i64 0, i64 %"cr3_val_val")
   ret void
 }
 

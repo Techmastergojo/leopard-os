@@ -117,6 +117,8 @@ fn set_task_stack(idx: int, val: int):
 # Naked context switcher in assembly.
 extern "C" fn switch_context(current_rsp_ptr: ptr, next_rsp: int, next_cr3: int)
 
+extern "C" fn get_cr3() -> int
+
 @unsafe
 fn init_scheduler():
     set_current_task_idx(0)
@@ -134,8 +136,7 @@ fn init_scheduler():
     set_task_cap(0, 15)  # Max capability
     
     # CR3 register base
-    let mut cr3_val: int = 0
-    asm("mov %cr3, $0", out: cr3_val)
+    let cr3_val: int = get_cr3()
     set_task_cr3(0, cr3_val)
 
 @unsafe

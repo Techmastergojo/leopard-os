@@ -210,3 +210,24 @@ switch_context:
     pop %rax
     ret
 
+.global get_cr3
+get_cr3:
+    mov %cr3, %rax
+    ret
+
+.global get_divide_by_zero_isr
+get_divide_by_zero_isr:
+    mov $divide_by_zero_isr, %rax
+    ret
+
+.global get_task1_entry
+get_task1_entry:
+    mov $task1_entry, %rax
+    ret
+
+.global get_task2_entry
+get_task2_entry:
+    mov $task2_entry, %rax
+    ret
+
+

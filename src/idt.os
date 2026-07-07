@@ -90,6 +90,8 @@ fn set_idt_gate(num: int, handler_addr: int, selector: u16, flags: u8):
     *offset_high_ptr = offset_high
     *zero_ptr = 0 as u32
 
+extern "C" fn get_divide_by_zero_isr() -> int
+
 # Initialize and load the IDT
 @unsafe
 fn init_idt():
@@ -98,8 +100,7 @@ fn init_idt():
     
     let mut idtp: IDTPointer = IDTPointer { limit: limit, base: base }
     
-    let mut isr_addr: int = 0
-    asm("mov $$divide_by_zero_isr, $0", out: isr_addr)
+    let isr_addr: int = get_divide_by_zero_isr()
     
     set_idt_gate(0, isr_addr, 8 as u16, 142 as u8) # Code segment 0x08, flags 0x8E
     

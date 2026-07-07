@@ -176,6 +176,8 @@ entry:
   ret void
 }
 
+declare i64 @"get_divide_by_zero_isr"()
+
 define void @"init_idt"()
 {
 entry:
@@ -192,14 +194,13 @@ entry:
   %"base_val" = load i8*, i8** %"base"
   %".8" = getelementptr inbounds <{i16, i8*}>, <{i16, i8*}>* %"IDTPointer_lit", i32 0, i32 1
   store i8* %"base_val", i8** %".8"
+  %".10" = call i64 @"get_divide_by_zero_isr"()
   %"isr_addr" = alloca i64
-  store i64 0, i64* %"isr_addr"
+  store i64 %".10", i64* %"isr_addr"
   %"isr_addr_val" = load i64, i64* %"isr_addr"
-  %".11" = call i64 asm sideeffect "mov $$divide_by_zero_isr, $0", "=r,~{memory},~{dirflag},~{fpsr},~{flags}"()
-  %"isr_addr_val.1" = load i64, i64* %"isr_addr"
   %".12" = trunc i64 8 to i16
   %".13" = trunc i64 142 to i8
-  call void @"set_idt_gate"(i64 0, i64 %"isr_addr_val.1", i16 %".12", i8 %".13")
+  call void @"set_idt_gate"(i64 0, i64 %"isr_addr_val", i16 %".12", i8 %".13")
   %".15" = bitcast <{i16, i8*}>* %"IDTPointer_lit" to i8*
   %"idtp_ptr" = alloca i8*
   store i8* %".15", i8** %"idtp_ptr"
