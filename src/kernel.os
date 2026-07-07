@@ -1,6 +1,7 @@
 # kernel.os - LeopardOS Kernel Entry Point
 
 extern "C" fn clear_screen(color: u8)
+extern "C" fn print_char(col: int, row: int, c: u8, color: u8)
 extern "C" fn print_string(col: int, row: int, s: str, color: u8)
 extern "C" fn init_idt()
 extern "C" fn init_pmm(mbi_addr: ptr)
@@ -28,8 +29,8 @@ extern "C" fn cvfs_get_uncompressed_size(archive_ptr: ptr, fd: int) -> int
 fn on_panic(file: ptr, line: u32, reason: ptr):
     unsafe:
         # Print a panic message in bright red (color 12)
-        print_string(2, 17, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
-        print_string(2, 18, "System halted.", 12 as u8)
+        print_string(2, 18, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
+        print_string(2, 19, "System halted.", 12 as u8)
         cli()
         halt()
 
@@ -213,6 +214,11 @@ fn kernel_main(magic: u32, addr: ptr):
     let mut a: u32 = 0 as u32
     let mut b: u32 = 0 as u32
     let mut c: u32 = 0 as u32
+    
+    let mut cur_col: int = 0
+    let mut cur_row: int = 0
+    let mut scancode: u8 = 0 as u8
+    let mut char_len: int = 0
 
     # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
@@ -514,15 +520,44 @@ fn kernel_main(magic: u32, addr: ptr):
     # Phase 6 Verification: Update VGA hardware cursor position (Row 15, Col 2)
     update_cursor(2, 15)
     
-    # Exception handling verification: trigger Divide-by-Zero
-    print_string(2, 15, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
+    # 5. Interactive Typing Test Loop (Replaces old static divide-by-zero crash)
+    print_string(2, 15, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
+    update_cursor(2, 16)
     
-    a = 10 as u32
-    b = 0 as u32
-    c = a / b
-    
-    # We should never reach here if exception interception succeeds
-    print_string(2, 16, "Error: Exception verification failed!", 12 as u8)
+    cur_col = 2
+    cur_row = 16
+    scancode = 0 as u8
+    char_len = 0
+    kbd_buf = malloc(8)
+    kbd_buf_int = kbd_buf as int
+    p_kbd = kbd_buf as ptr[u8]
     
     while 1 == 1:
-        halt()
+        scancode = poll_keyboard()
+        if scancode != 0 as u8:
+            if scancode == 1 as u8:
+                # ESC key pressed - trigger exception!
+                print_string(2, 18, "Status: Triggering division-by-zero exception...", 14 as u8)
+                a = 10 as u32
+                b = 0 as u32
+                c = a / b
+                print_hex(48, 18, c as int, 10 as u8)
+            else:
+                char_len = scancode_to_utf8(scancode, kbd_buf)
+                if char_len > 0:
+                    b0 = *p_kbd
+                    if b0 == 10 as u8: # Enter
+                        cur_row = cur_row + 1
+                        cur_col = 2
+                    elif b0 == 8 as u8: # Backspace
+                        if cur_col > 2:
+                            cur_col = cur_col - 1
+                            print_char(cur_col, cur_row, 32 as u8, 15 as u8)
+                    else:
+                        print_char(cur_col, cur_row, b0, 15 as u8)
+                        cur_col = cur_col + 1
+                        if cur_col > 78:
+                            cur_row = cur_row + 1
+                            cur_col = 2
+                    
+                    update_cursor(cur_col, cur_row)
