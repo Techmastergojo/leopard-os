@@ -41,22 +41,30 @@ fn print_hex(col: int, row: int, val: int, color: u8):
     temp_s[1] = 120 as u8 # 'x'
     
     let mut i: int = 0
+    let mut temp_shift: int = 0
+    let mut shift: int = 0
+    let mut temp_val: int = 0
+    let mut nibble: int = 0
+    let mut char_code: u8 = 0 as u8
+    let mut temp_code: int = 0
+    let mut idx: int = 0
+    
     while i < 16:
         # Extract 4-bit nibbles from high to low
-        let temp_shift: int = 15 - i
-        let shift: int = temp_shift * 4
-        let temp_val: int = val >> shift
-        let nibble: int = temp_val & 15
+        temp_shift = 15 - i
+        shift = temp_shift * 4
+        temp_val = val >> shift
+        nibble = temp_val & 15
         
-        let mut char_code: u8 = 0 as u8
+        char_code = 0 as u8
         if nibble < 10:
-            let temp_code: int = nibble + 48
+            temp_code = nibble + 48
             char_code = temp_code as u8
         else:
-            let temp_code: int = nibble + 55
+            temp_code = nibble + 55
             char_code = temp_code as u8
             
-        let idx: int = i + 2
+        idx = i + 2
         temp_s[idx] = char_code
         i = i + 1
         
@@ -68,15 +76,21 @@ fn print_hex(col: int, row: int, val: int, color: u8):
     let mut vga_offset: int = row_offset + col_offset
     
     let mut j: int = 0
+    let mut char_val: u8 = 0 as u8
+    let mut vga_addr: int = 0
+    let mut p_vga_char: ptr[u8] = 0 as ptr[u8]
+    let mut offset1: int = 0
+    let mut p_vga_attr: ptr[u8] = 0 as ptr[u8]
+    
     while j < 18:
-        let char_val: u8 = temp_s[j]
-        let vga_addr: int = 753664 + vga_offset # 0xB8000
+        char_val = temp_s[j]
+        vga_addr = 753664 + vga_offset # 0xB8000
         
-        let p_vga_char: ptr[u8] = vga_addr as ptr[u8]
+        p_vga_char = vga_addr as ptr[u8]
         *p_vga_char = char_val
         
-        let offset1: int = vga_addr + 1
-        let p_vga_attr: ptr[u8] = offset1 as ptr[u8]
+        offset1 = vga_addr + 1
+        p_vga_attr = offset1 as ptr[u8]
         *p_vga_attr = color
         
         vga_offset = vga_offset + 2
@@ -84,6 +98,122 @@ fn print_hex(col: int, row: int, val: int, color: u8):
 
 @unsafe
 fn kernel_main(magic: u32, addr: ptr):
+    # Declare all variables at the beginning to avoid stack exhaustion in loops
+    let mut delay: int = 0
+    let mut p1: ptr = 0 as ptr
+    let mut p2: ptr = 0 as ptr
+    let mut src: ptr = 0 as ptr
+    let mut src_int: int = 0
+    let mut p_src0: ptr[u8] = 0 as ptr[u8]
+    let mut offset1: int = 0
+    let mut p_src1: ptr[u8] = 0 as ptr[u8]
+    let mut offset2: int = 0
+    let mut p_src2: ptr[u8] = 0 as ptr[u8]
+    let mut offset3: int = 0
+    let mut p_src3: ptr[u8] = 0 as ptr[u8]
+    let mut offset4: int = 0
+    let mut p_src4: ptr[u8] = 0 as ptr[u8]
+    let mut offset5: int = 0
+    let mut p_src5: ptr[u8] = 0 as ptr[u8]
+    let mut offset6: int = 0
+    let mut p_src6: ptr[u8] = 0 as ptr[u8]
+    let mut offset7: int = 0
+    let mut p_src7: ptr[u8] = 0 as ptr[u8]
+    let mut dest: ptr = 0 as ptr
+    let mut decomp_size: int = 0
+    let mut dest_int: int = 0
+    let mut offset_null: int = 0
+    let mut p_null: ptr[u8] = 0 as ptr[u8]
+    
+    let mut z_page: ptr = 0 as ptr
+    let mut p_z: ptr[u8] = 0 as ptr[u8]
+    let mut k: int = 0
+    let mut off: int = 0
+    let mut p_byte: ptr[u8] = 0 as ptr[u8]
+    let mut w_status: int = 0
+    let mut z: int = 0
+    let mut r_status: int = 0
+    let mut char0: u8 = 0 as u8
+    let mut offset_c1: int = 0
+    let mut p_c1: ptr[u8] = 0 as ptr[u8]
+    let mut char1: u8 = 0 as u8
+    let mut zram_free_ptr_storage: int = 0
+    let mut p_free: ptr[int] = 0 as ptr[int]
+    let mut free_ptr: int = 0
+    let mut comp_size: int = 0
+    
+    let mut archive: ptr = 0 as ptr
+    let mut arch_int: int = 0
+    let mut p_arch: ptr[u32] = 0 as ptr[u32]
+    let mut arch_off4: int = 0
+    let mut p_off4: ptr[u32] = 0 as ptr[u32]
+    let mut fn_addr: int = 0
+    let mut p_fn: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off1: int = 0
+    let mut p_fn1: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off2: int = 0
+    let mut p_fn2: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off3: int = 0
+    let mut p_fn3: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off4: int = 0
+    let mut p_fn4: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off5: int = 0
+    let mut p_fn5: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off6: int = 0
+    let mut p_fn6: ptr[u8] = 0 as ptr[u8]
+    let mut fn_off7: int = 0
+    let mut p_fn7: ptr[u8] = 0 as ptr[u8]
+    let mut fn_idx: int = 0
+    let mut fn_off_z: int = 0
+    let mut p_fn_z: ptr[u8] = 0 as ptr[u8]
+    let mut ent_off: int = 0
+    let mut p_ent_off: ptr[u32] = 0 as ptr[u32]
+    let mut ent_csz: int = 0
+    let mut p_ent_csz: ptr[u32] = 0 as ptr[u32]
+    let mut ent_usz: int = 0
+    let mut p_ent_usz: ptr[u32] = 0 as ptr[u32]
+    let mut data_addr: int = 0
+    let mut p_data: ptr[u8] = 0 as ptr[u8]
+    let mut d_off1: int = 0
+    let mut p_d1: ptr[u8] = 0 as ptr[u8]
+    let mut d_off2: int = 0
+    let mut p_d2: ptr[u8] = 0 as ptr[u8]
+    let mut d_off3: int = 0
+    let mut p_d3: ptr[u8] = 0 as ptr[u8]
+    let mut d_off4: int = 0
+    let mut p_d4: ptr[u8] = 0 as ptr[u8]
+    let mut d_off5: int = 0
+    let mut p_d5: ptr[u8] = 0 as ptr[u8]
+    let mut d_off6: int = 0
+    let mut p_d6: ptr[u8] = 0 as ptr[u8]
+    let mut d_off7: int = 0
+    let mut p_d7: ptr[u8] = 0 as ptr[u8]
+    
+    let mut fd: int = 0
+    let mut out_buf: ptr = 0 as ptr
+    let mut read_len: int = 0
+    let mut out_buf_int: int = 0
+    let mut null_off: int = 0
+    let mut p_out_null: ptr[u8] = 0 as ptr[u8]
+    
+    let mut kbd_buf: ptr = 0 as ptr
+    let mut len1: int = 0
+    let mut kbd_buf_int: int = 0
+    let mut kbd_null_off1: int = 0
+    let mut p_kbd_null1: ptr[u8] = 0 as ptr[u8]
+    let mut len2: int = 0
+    let mut kbd_null_off2: int = 0
+    let mut p_kbd_null2: ptr[u8] = 0 as ptr[u8]
+    let mut p_kbd: ptr[u8] = 0 as ptr[u8]
+    let mut b0: u8 = 0 as u8
+    let mut kbd_off1: int = 0
+    let mut p_kbd1: ptr[u8] = 0 as ptr[u8]
+    let mut b1: u8 = 0 as u8
+    
+    let mut a: u32 = 0 as u32
+    let mut b: u32 = 0 as u32
+    let mut c: u32 = 0 as u32
+
     # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
     
@@ -100,7 +230,7 @@ fn kernel_main(magic: u32, addr: ptr):
     print_string(27, 15, "Loading secure microkernel...", 8 as u8) # Dark grey
     
     # Delay for visual effect
-    let mut delay: int = 0
+    delay = 0
     while delay < 50000000:
         delay = delay + 1
         
@@ -127,8 +257,8 @@ fn kernel_main(magic: u32, addr: ptr):
     print_string(2, 6, "Status: Heap Allocator (Slab/First-Fit) active!", 10 as u8)
     
     # Allocation verification tests
-    let p1: ptr = malloc(128)
-    let p2: ptr = malloc(256)
+    p1 = malloc(128)
+    p2 = malloc(256)
     
     print_string(2, 7, "Heap Alloc p1: ", 11 as u8)
     print_hex(17, 7, p1 as int, 11 as u8)
@@ -141,46 +271,46 @@ fn kernel_main(magic: u32, addr: ptr):
     print_string(2, 9, "Status: Heap verification completed!", 10 as u8)
     
     # Decompression Engine Verification: Decompress "AAAA AAAA" (8 bytes compressed)
-    let src: ptr = malloc(8)
-    let src_int: int = src as int
+    src = malloc(8)
+    src_int = src as int
     
-    let p_src0: ptr[u8] = src_int as ptr[u8]
+    p_src0 = src_int as ptr[u8]
     *p_src0 = 80 as u8 # Token 0x50 (5 literals, 0 match len)
     
-    let offset1: int = src_int + 1
-    let p_src1: ptr[u8] = offset1 as ptr[u8]
+    offset1 = src_int + 1
+    p_src1 = offset1 as ptr[u8]
     *p_src1 = 65 as u8 # 'A'
     
-    let offset2: int = src_int + 2
-    let p_src2: ptr[u8] = offset2 as ptr[u8]
+    offset2 = src_int + 2
+    p_src2 = offset2 as ptr[u8]
     *p_src2 = 65 as u8 # 'A'
     
-    let offset3: int = src_int + 3
-    let p_src3: ptr[u8] = offset3 as ptr[u8]
+    offset3 = src_int + 3
+    p_src3 = offset3 as ptr[u8]
     *p_src3 = 65 as u8 # 'A'
     
-    let offset4: int = src_int + 4
-    let p_src4: ptr[u8] = offset4 as ptr[u8]
+    offset4 = src_int + 4
+    p_src4 = offset4 as ptr[u8]
     *p_src4 = 65 as u8 # 'A'
     
-    let offset5: int = src_int + 5
-    let p_src5: ptr[u8] = offset5 as ptr[u8]
+    offset5 = src_int + 5
+    p_src5 = offset5 as ptr[u8]
     *p_src5 = 32 as u8 # ' '
     
-    let offset6: int = src_int + 6
-    let p_src6: ptr[u8] = offset6 as ptr[u8]
+    offset6 = src_int + 6
+    p_src6 = offset6 as ptr[u8]
     *p_src6 = 5 as u8 # Offset = 5 (back to first 'A')
     
-    let offset7: int = src_int + 7
-    let p_src7: ptr[u8] = offset7 as ptr[u8]
+    offset7 = src_int + 7
+    p_src7 = offset7 as ptr[u8]
     *p_src7 = 0 as u8
     
-    let dest: ptr = malloc(32)
-    let decomp_size: int = lz4_decompress(src, dest, 8, 32)
+    dest = malloc(32)
+    decomp_size = lz4_decompress(src, dest, 8, 32)
     
-    let dest_int: int = dest as int
-    let offset_null: int = dest_int + decomp_size
-    let p_null: ptr[u8] = offset_null as ptr[u8]
+    dest_int = dest as int
+    offset_null = dest_int + decomp_size
+    p_null = offset_null as ptr[u8]
     *p_null = 0 as u8
     
     print_string(2, 10, "Decompressed output: ", 14 as u8)
@@ -192,38 +322,40 @@ fn kernel_main(magic: u32, addr: ptr):
     # Initialize ZRAM Dynamic Swap
     init_zram()
     
-    let z_page: ptr = malloc(4096)
-    let p_z: ptr[u8] = z_page as ptr[u8]
-    let mut k: int = 0
+    z_page = malloc(4096)
+    p_z = z_page as ptr[u8]
+    
+    # Populate z_page with 'C' (using outside loop variables to prevent stack leaks)
+    k = 0
     while k < 4096:
-        let off: int = z_page as int + k
-        let p_byte: ptr[u8] = off as ptr[u8]
+        off = z_page as int + k
+        p_byte = off as ptr[u8]
         *p_byte = 67 as u8 # 'C'
         k = k + 1
         
-    let w_status: int = zram_write(0, z_page)
+    w_status = zram_write(0, z_page)
     
     # Zero out page to ensure read back actually fetches from ZRAM
-    let mut z: int = 0
+    z = 0
     while z < 4096:
-        let off: int = z_page as int + z
-        let p_byte: ptr[u8] = off as ptr[u8]
+        off = z_page as int + z
+        p_byte = off as ptr[u8]
         *p_byte = 0 as u8
         z = z + 1
         
-    let r_status: int = zram_read(0, z_page)
+    r_status = zram_read(0, z_page)
     
     # Read first character of retrieved page (should be 'C' = 67)
-    let char0: u8 = *p_z
-    let offset_c1: int = z_page as int + 1
-    let p_c1: ptr[u8] = offset_c1 as ptr[u8]
-    let char1: u8 = *p_c1
+    char0 = *p_z
+    offset_c1 = z_page as int + 1
+    p_c1 = offset_c1 as ptr[u8]
+    char1 = *p_c1
     
     # Get compressed size
-    let zram_free_ptr_storage: int = 4198384 # 0x400FF0
-    let p_free: ptr[int] = zram_free_ptr_storage as ptr[int]
-    let free_ptr: int = *p_free
-    let comp_size: int = free_ptr - 4198400 # free_ptr - 0x401000
+    zram_free_ptr_storage = 4198384 # 0x400FF0
+    p_free = zram_free_ptr_storage as ptr[int]
+    free_ptr = *p_free
+    comp_size = free_ptr - 4198400 # free_ptr - 0x401000
     
     print_string(2, 11, "ZRAM recovered ch0/ch1: ", 10 as u8)
     print_hex(26, 11, char0 as int, 10 as u8)
@@ -235,109 +367,109 @@ fn kernel_main(magic: u32, addr: ptr):
     
     # Phase 6 Verification: CVFS file reading
     # Construct a 64-byte mock CVFS archive at heap
-    let archive: ptr = malloc(64)
-    let arch_int: int = archive as int
+    archive = malloc(64)
+    arch_int = archive as int
     
     # Header: Magic 0x46535643, Count 1
-    let p_arch: ptr[u32] = arch_int as ptr[u32]
+    p_arch = arch_int as ptr[u32]
     *p_arch = 1179866691 as u32
     
-    let arch_off4: int = arch_int + 4
-    let p_off4: ptr[u32] = arch_off4 as ptr[u32]
+    arch_off4 = arch_int + 4
+    p_off4 = arch_off4 as ptr[u32]
     *p_off4 = 1 as u32
     
     # Entry 0: filename "test.txt", offset 56, comp_size 8, uncomp_size 9
-    let fn_addr: int = arch_int + 8
-    let p_fn: ptr[u8] = fn_addr as ptr[u8]
+    fn_addr = arch_int + 8
+    p_fn = fn_addr as ptr[u8]
     *p_fn = 116 as u8 # 't'
     
-    let fn_off1: int = fn_addr + 1
-    let p_fn1: ptr[u8] = fn_off1 as ptr[u8]
+    fn_off1 = fn_addr + 1
+    p_fn1 = fn_off1 as ptr[u8]
     *p_fn1 = 101 as u8 # 'e'
     
-    let fn_off2: int = fn_addr + 2
-    let p_fn2: ptr[u8] = fn_off2 as ptr[u8]
+    fn_off2 = fn_addr + 2
+    p_fn2 = fn_off2 as ptr[u8]
     *p_fn2 = 115 as u8 # 's'
     
-    let fn_off3: int = fn_addr + 3
-    let p_fn3: ptr[u8] = fn_off3 as ptr[u8]
+    fn_off3 = fn_addr + 3
+    p_fn3 = fn_off3 as ptr[u8]
     *p_fn3 = 116 as u8 # 't'
     
-    let fn_off4: int = fn_addr + 4
-    let p_fn4: ptr[u8] = fn_off4 as ptr[u8]
+    fn_off4 = fn_addr + 4
+    p_fn4 = fn_off4 as ptr[u8]
     *p_fn4 = 46 as u8 # '.'
     
-    let fn_off5: int = fn_addr + 5
-    let p_fn5: ptr[u8] = fn_off5 as ptr[u8]
+    fn_off5 = fn_addr + 5
+    p_fn5 = fn_off5 as ptr[u8]
     *p_fn5 = 116 as u8 # 't'
     
-    let fn_off6: int = fn_addr + 6
-    let p_fn6: ptr[u8] = fn_off6 as ptr[u8]
+    fn_off6 = fn_addr + 6
+    p_fn6 = fn_off6 as ptr[u8]
     *p_fn6 = 120 as u8 # 'x'
     
-    let fn_off7: int = fn_addr + 7
-    let p_fn7: ptr[u8] = fn_off7 as ptr[u8]
+    fn_off7 = fn_addr + 7
+    p_fn7 = fn_off7 as ptr[u8]
     *p_fn7 = 116 as u8 # 't'
     
-    let mut fn_idx: int = 8
+    fn_idx = 8
     while fn_idx < 32:
-        let fn_off_z: int = fn_addr + fn_idx
-        let p_fn_z: ptr[u8] = fn_off_z as ptr[u8]
+        fn_off_z = fn_addr + fn_idx
+        p_fn_z = fn_off_z as ptr[u8]
         *p_fn_z = 0 as u8
         fn_idx = fn_idx + 1
         
-    let ent_off: int = fn_addr + 32
-    let p_ent_off: ptr[u32] = ent_off as ptr[u32]
+    ent_off = fn_addr + 32
+    p_ent_off = ent_off as ptr[u32]
     *p_ent_off = 56 as u32
     
-    let ent_csz: int = fn_addr + 36
-    let p_ent_csz: ptr[u32] = ent_csz as ptr[u32]
+    ent_csz = fn_addr + 36
+    p_ent_csz = ent_csz as ptr[u32]
     *p_ent_csz = 8 as u32
     
-    let ent_usz: int = fn_addr + 40
-    let p_ent_usz: ptr[u32] = ent_usz as ptr[u32]
+    ent_usz = fn_addr + 40
+    p_ent_usz = ent_usz as ptr[u32]
     *p_ent_usz = 9 as u32
     
     # Data section: [0x50, 0x41, 0x41, 0x41, 0x41, 0x20, 0x05, 0x00]
-    let data_addr: int = arch_int + 56
-    let p_data: ptr[u8] = data_addr as ptr[u8]
+    data_addr = arch_int + 56
+    p_data = data_addr as ptr[u8]
     *p_data = 80 as u8 # 0x50
     
-    let d_off1: int = data_addr + 1
-    let p_d1: ptr[u8] = d_off1 as ptr[u8]
+    d_off1 = data_addr + 1
+    p_d1 = d_off1 as ptr[u8]
     *p_d1 = 65 as u8 # 'A'
     
-    let d_off2: int = data_addr + 2
-    let p_d2: ptr[u8] = d_off2 as ptr[u8]
+    d_off2 = data_addr + 2
+    p_d2 = d_off2 as ptr[u8]
     *p_d2 = 65 as u8
     
-    let d_off3: int = data_addr + 3
-    let p_d3: ptr[u8] = d_off3 as ptr[u8]
+    d_off3 = data_addr + 3
+    p_d3 = d_off3 as ptr[u8]
     *p_d3 = 65 as u8
     
-    let d_off4: int = data_addr + 4
-    let p_d4: ptr[u8] = d_off4 as ptr[u8]
+    d_off4 = data_addr + 4
+    p_d4 = d_off4 as ptr[u8]
     *p_d4 = 65 as u8
     
-    let d_off5: int = data_addr + 5
-    let p_d5: ptr[u8] = d_off5 as ptr[u8]
+    d_off5 = data_addr + 5
+    p_d5 = d_off5 as ptr[u8]
     *p_d5 = 32 as u8
     
-    let d_off6: int = data_addr + 6
-    let p_d6: ptr[u8] = d_off6 as ptr[u8]
+    d_off6 = data_addr + 6
+    p_d6 = d_off6 as ptr[u8]
     *p_d6 = 5 as u8
     
-    let d_off7: int = data_addr + 7
-    let p_d7: ptr[u8] = d_off7 as ptr[u8]
+    d_off7 = data_addr + 7
+    p_d7 = d_off7 as ptr[u8]
     *p_d7 = 0 as u8
     
-    let fd: int = cvfs_open(archive, "test.txt")
-    let out_buf: ptr = malloc(32)
-    let read_len: int = cvfs_read(archive, fd, out_buf)
+    fd = cvfs_open(archive, "test.txt")
+    out_buf = malloc(32)
+    read_len = cvfs_read(archive, fd, out_buf)
     
-    let out_buf_int: int = out_buf as int
-    let null_off: int = out_buf_int + read_len
-    let p_out_null: ptr[u8] = null_off as ptr[u8]
+    out_buf_int = out_buf as int
+    null_off = out_buf_int + read_len
+    p_out_null = null_off as ptr[u8]
     *p_out_null = 0 as u8
     
     print_string(2, 12, "CVFS file read: ", 10 as u8)
@@ -348,30 +480,30 @@ fn kernel_main(magic: u32, addr: ptr):
     
     # Phase 6 Verification: Keyboard Mapping to UTF-8
     init_keyboard()
-    let kbd_buf: ptr = malloc(8)
+    kbd_buf = malloc(8)
     
     # Translate normal 'q' key (scancode 16)
-    let len1: int = scancode_to_utf8(16 as u8, kbd_buf)
-    let kbd_buf_int: int = kbd_buf as int
-    let kbd_null_off1: int = kbd_buf_int + len1
-    let p_kbd_null1: ptr[u8] = kbd_null_off1 as ptr[u8]
+    len1 = scancode_to_utf8(16 as u8, kbd_buf)
+    kbd_buf_int = kbd_buf as int
+    kbd_null_off1 = kbd_buf_int + len1
+    p_kbd_null1 = kbd_null_off1 as ptr[u8]
     *p_kbd_null1 = 0 as u8
     print_string(2, 13, "Kbd 'q': ", 10 as u8)
     print_string(11, 13, kbd_buf as str, 11 as u8)
     
     # Translate Unicode Cyrillic 'ф' key (scancode 26)
-    let len2: int = scancode_to_utf8(26 as u8, kbd_buf)
-    let kbd_null_off2: int = kbd_buf_int + len2
-    let p_kbd_null2: ptr[u8] = kbd_null_off2 as ptr[u8]
+    len2 = scancode_to_utf8(26 as u8, kbd_buf)
+    kbd_null_off2 = kbd_buf_int + len2
+    p_kbd_null2 = kbd_null_off2 as ptr[u8]
     *p_kbd_null2 = 0 as u8
     
     # Print the raw UTF-8 bytes in hex to verify the mapping
-    let p_kbd: ptr[u8] = kbd_buf as ptr[u8]
-    let b0: u8 = *p_kbd
+    p_kbd = kbd_buf as ptr[u8]
+    b0 = *p_kbd
     
-    let kbd_off1: int = kbd_buf_int + 1
-    let p_kbd1: ptr[u8] = kbd_off1 as ptr[u8]
-    let b1: u8 = *p_kbd1
+    kbd_off1 = kbd_buf_int + 1
+    p_kbd1 = kbd_off1 as ptr[u8]
+    b1 = *p_kbd1
     
     print_string(15, 13, "Unicode '[' (UTF8): ", 10 as u8)
     print_hex(35, 13, b0 as int, 11 as u8)
@@ -385,9 +517,9 @@ fn kernel_main(magic: u32, addr: ptr):
     # Exception handling verification: trigger Divide-by-Zero
     print_string(2, 15, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
     
-    let a: u32 = 10 as u32
-    let b: u32 = 0 as u32
-    let c: u32 = a / b
+    a = 10 as u32
+    b = 0 as u32
+    c = a / b
     
     # We should never reach here if exception interception succeeds
     print_string(2, 16, "Error: Exception verification failed!", 12 as u8)
