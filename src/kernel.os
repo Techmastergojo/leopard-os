@@ -35,6 +35,12 @@ extern "C" fn get_cr3() -> int
 extern "C" fn get_task1_entry() -> int
 extern "C" fn get_task2_entry() -> int
 
+# Phase 8 imports
+extern "C" fn init_ahci() -> int
+extern "C" fn mount_fs() -> int
+extern "C" fn write_file(filename: str, src_buf: ptr, size: int) -> int
+extern "C" fn read_file(filename: str, dest_buf: ptr) -> int
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
@@ -291,6 +297,15 @@ fn kernel_main(magic: u32, addr: ptr):
     let mut cr3_val: int = 0
     let mut t1: int = 0
     let mut t2: int = 0
+    let mut ahci_res: int = 0
+    let mut mount_res: int = 0
+    let mut diag_str: str = ""
+    let mut diag_len: int = 0
+    let mut write_res: int = 0
+    let mut read_buf: ptr = 0 as ptr
+    let mut read_res: int = 0
+    let mut term_addr: int = 0
+    let mut p_term: ptr[u8] = 0 as ptr[u8]
 
     # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
@@ -612,12 +627,47 @@ fn kernel_main(magic: u32, addr: ptr):
     yield_task()
     
     # Returned back to Task 0 (kernel thread) after diagnostic flow completes!
-    # 5. Interactive Typing Test Loop
-    print_string(2, 23, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
-    update_cursor(2, 24)
+    clear_screen(9 as u8) # Clear screen to dark blue for clean diagnostics layout
+    print_string(2, 0, "LeopardOS Storage & Filesystem Diagnostic", 14 as u8)
+    print_string(2, 1, "=========================================", 15 as u8)
+    
+    print_string(2, 3, "Status: Scanning PCI for AHCI SATA HBA...", 10 as u8)
+    ahci_res = init_ahci()
+    if ahci_res < 1:
+        print_string(2, 4, "Status: AHCI/SATA initialization failed! Code: ", 12 as u8)
+        print_hex(48, 4, ahci_res, 12 as u8)
+    else:
+        print_string(2, 4, "Status: AHCI SATA controller found & Port 0 active!", 10 as u8)
+        mount_res = mount_fs()
+        if mount_res < 1:
+            print_string(2, 5, "Status: LeopardFS partition mount failed!", 12 as u8)
+        else:
+            print_string(2, 5, "Status: LeopardFS partition mounted successfully!", 10 as u8)
+            
+            diag_str = "LeopardFS block-compressed I/O test verified! Native AHCI driver works."
+            diag_len = 72
+            write_res = write_file("diag.txt", diag_str as ptr, diag_len)
+            
+            print_string(2, 6, "LeopardFS write bytes count: ", 10 as u8)
+            print_hex(31, 6, write_res, 11 as u8)
+            
+            read_buf = malloc(128)
+            read_res = read_file("diag.txt", read_buf)
+            
+            term_addr = read_buf as int + read_res
+            p_term = term_addr as ptr[u8]
+            *p_term = 0 as u8
+            
+            print_string(2, 7, "LeopardFS read bytes count: ", 10 as u8)
+            print_hex(30, 7, read_res, 11 as u8)
+            print_string(2, 8, read_buf as str, 14 as u8)
+            
+    print_string(2, 10, "=========================================", 15 as u8)
+    print_string(2, 11, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
+    update_cursor(2, 12)
     
     cur_col = 2
-    cur_row = 24
+    cur_row = 12
     scancode = 0 as u8
     char_len = 0
     kbd_buf = malloc(8)

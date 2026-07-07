@@ -161,6 +161,34 @@ inb:
     in (%dx), %al
     ret
 
+.global outw
+outw:
+    mov %rdi, %rdx
+    mov %rsi, %rax
+    out %ax, (%dx)
+    ret
+
+.global inw
+inw:
+    mov %rdi, %rdx
+    xor %rax, %rax
+    in (%dx), %ax
+    ret
+
+.global outl
+outl:
+    mov %rdi, %rdx
+    mov %rsi, %rax
+    out %eax, (%dx)
+    ret
+
+.global inl
+inl:
+    mov %rdi, %rdx
+    xor %rax, %rax
+    in (%dx), %eax
+    ret
+
 .global switch_context
 switch_context:
     # Save current task's register state
