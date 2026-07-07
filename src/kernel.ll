@@ -54,6 +54,12 @@ declare i64 @"ipc_send_small"(i64 %".1", i64 %".2", i8* %".3", i8* %".4", i64 %"
 
 declare i64 @"ipc_transfer_page"(i64 %".1", i64 %".2", i64 %".3", i64 %".4")
 
+declare i64 @"get_cr3"()
+
+declare i64 @"get_task1_entry"()
+
+declare i64 @"get_task2_entry"()
+
 define void @"on_panic"(i8* %"file", i32 %"line", i8* %"reason") noreturn
 {
 entry:
@@ -1329,26 +1335,23 @@ while.end.3:
   %".558" = bitcast [31 x i8]* @".str.32" to i8*
   %".559" = trunc i64 10 to i8
   call void @"print_string"(i64 2, i64 14, i8* %".558", i8 %".559")
+  %".561" = call i64 @"get_task1_entry"()
   %"t1_addr" = alloca i64
-  store i64 0, i64* %"t1_addr"
-  %"t1_addr_val" = load i64, i64* %"t1_addr"
-  %".562" = call i64 asm sideeffect "mov $$task1_entry, $0", "=r,~{memory},~{dirflag},~{fpsr},~{flags}"()
+  store i64 %".561", i64* %"t1_addr"
+  %".563" = call i64 @"get_task2_entry"()
   %"t2_addr" = alloca i64
-  store i64 0, i64* %"t2_addr"
-  %"t2_addr_val" = load i64, i64* %"t2_addr"
-  %".564" = call i64 asm sideeffect "mov $$task2_entry, $0", "=r,~{memory},~{dirflag},~{fpsr},~{flags}"()
-  store i64 0, i64* %"cr3_val"
+  store i64 %".563", i64* %"t2_addr"
+  %".565" = call i64 @"get_cr3"()
+  store i64 %".565", i64* %"cr3_val"
+  %"t1_addr_val" = load i64, i64* %"t1_addr"
+  %".567" = inttoptr i64 %"t1_addr_val" to i8*
   %"cr3_val_val" = load i64, i64* %"cr3_val"
-  %".566" = call i64 asm sideeffect "mov %cr3, $0", "=r,~{memory},~{dirflag},~{fpsr},~{flags}"()
-  %"t1_addr_val.1" = load i64, i64* %"t1_addr"
-  %".567" = inttoptr i64 %"t1_addr_val.1" to i8*
-  %"cr3_val_val.1" = load i64, i64* %"cr3_val"
-  %".568" = call i64 @"create_task"(i8* %".567", i64 %"cr3_val_val.1", i64 15)
+  %".568" = call i64 @"create_task"(i8* %".567", i64 %"cr3_val_val", i64 15)
   store i64 %".568", i64* %"t1"
-  %"t2_addr_val.1" = load i64, i64* %"t2_addr"
-  %".570" = inttoptr i64 %"t2_addr_val.1" to i8*
-  %"cr3_val_val.2" = load i64, i64* %"cr3_val"
-  %".571" = call i64 @"create_task"(i8* %".570", i64 %"cr3_val_val.2", i64 15)
+  %"t2_addr_val" = load i64, i64* %"t2_addr"
+  %".570" = inttoptr i64 %"t2_addr_val" to i8*
+  %"cr3_val_val.1" = load i64, i64* %"cr3_val"
+  %".571" = call i64 @"create_task"(i8* %".570", i64 %"cr3_val_val.1", i64 15)
   store i64 %".571", i64* %"t2"
   %".573" = bitcast [32 x i8]* @".str.33" to i8*
   %".574" = trunc i64 10 to i8

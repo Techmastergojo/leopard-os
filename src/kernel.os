@@ -31,6 +31,10 @@ extern "C" fn yield_task()
 extern "C" fn ipc_send_small(sender_id: int, receiver_id: int, src_buf: ptr, dest_buf: ptr, size: int) -> int
 extern "C" fn ipc_transfer_page(sender_id: int, receiver_id: int, src_virt: int, dest_virt: int) -> int
 
+extern "C" fn get_cr3() -> int
+extern "C" fn get_task1_entry() -> int
+extern "C" fn get_task2_entry() -> int
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
@@ -592,13 +596,9 @@ fn kernel_main(magic: u32, addr: ptr):
     init_scheduler()
     print_string(2, 14, "Status: Scheduler initialized!", 10 as u8)
     
-    let mut t1_addr: int = 0
-    asm("mov $$task1_entry, $0", out: t1_addr)
-    let mut t2_addr: int = 0
-    asm("mov $$task2_entry, $0", out: t2_addr)
-    
-    cr3_val = 0
-    asm("mov %cr3, $0", out: cr3_val)
+    let t1_addr: int = get_task1_entry()
+    let t2_addr: int = get_task2_entry()
+    cr3_val = get_cr3()
     
     t1 = create_task(t1_addr as ptr, cr3_val, 15) # CAP_IPC is 4 (granted max 15)
     t2 = create_task(t2_addr as ptr, cr3_val, 15)
