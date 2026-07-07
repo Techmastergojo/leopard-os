@@ -13,13 +13,23 @@ extern "C" fn init_zram()
 extern "C" fn zram_write(idx: int, page_data: ptr) -> int
 extern "C" fn zram_read(idx: int, page_data_dest: ptr) -> int
 
+# Phase 6 imports
+extern "C" fn update_cursor(x: int, y: int)
+extern "C" fn disable_cursor()
+extern "C" fn init_keyboard()
+extern "C" fn scancode_to_utf8(scancode: u8, dest: ptr) -> int
+extern "C" fn poll_keyboard() -> u8
+extern "C" fn cvfs_open(archive_ptr: ptr, filename: str) -> int
+extern "C" fn cvfs_read(archive_ptr: ptr, fd: int, dest_buf: ptr) -> int
+extern "C" fn cvfs_get_uncompressed_size(archive_ptr: ptr, fd: int) -> int
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
     unsafe:
         # Print a panic message in bright red (color 12)
-        print_string(2, 15, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
-        print_string(2, 16, "System halted.", 12 as u8)
+        print_string(2, 17, "KERNEL PANIC!!! Exception Intercepted!", 12 as u8)
+        print_string(2, 18, "System halted.", 12 as u8)
         cli()
         halt()
 
@@ -216,7 +226,6 @@ fn kernel_main(magic: u32, addr: ptr):
     let comp_size: int = free_ptr - 4198400 # free_ptr - 0x401000
     
     print_string(2, 11, "ZRAM recovered ch0/ch1: ", 10 as u8)
-    # Print the characters as bytes to confirm
     print_hex(26, 11, char0 as int, 10 as u8)
     print_hex(45, 11, char1 as int, 10 as u8)
     print_string(64, 11, "Size: ", 10 as u8)
@@ -224,15 +233,164 @@ fn kernel_main(magic: u32, addr: ptr):
     
     free(z_page)
     
+    # Phase 6 Verification: CVFS file reading
+    # Construct a 64-byte mock CVFS archive at heap
+    let archive: ptr = malloc(64)
+    let arch_int: int = archive as int
+    
+    # Header: Magic 0x46535643, Count 1
+    let p_arch: ptr[u32] = arch_int as ptr[u32]
+    *p_arch = 1179866691 as u32
+    
+    let arch_off4: int = arch_int + 4
+    let p_off4: ptr[u32] = arch_off4 as ptr[u32]
+    *p_off4 = 1 as u32
+    
+    # Entry 0: filename "test.txt", offset 56, comp_size 8, uncomp_size 9
+    let fn_addr: int = arch_int + 8
+    let p_fn: ptr[u8] = fn_addr as ptr[u8]
+    *p_fn = 116 as u8 # 't'
+    
+    let fn_off1: int = fn_addr + 1
+    let p_fn1: ptr[u8] = fn_off1 as ptr[u8]
+    *p_fn1 = 101 as u8 # 'e'
+    
+    let fn_off2: int = fn_addr + 2
+    let p_fn2: ptr[u8] = fn_off2 as ptr[u8]
+    *p_fn2 = 115 as u8 # 's'
+    
+    let fn_off3: int = fn_addr + 3
+    let p_fn3: ptr[u8] = fn_off3 as ptr[u8]
+    *p_fn3 = 116 as u8 # 't'
+    
+    let fn_off4: int = fn_addr + 4
+    let p_fn4: ptr[u8] = fn_off4 as ptr[u8]
+    *p_fn4 = 46 as u8 # '.'
+    
+    let fn_off5: int = fn_addr + 5
+    let p_fn5: ptr[u8] = fn_off5 as ptr[u8]
+    *p_fn5 = 116 as u8 # 't'
+    
+    let fn_off6: int = fn_addr + 6
+    let p_fn6: ptr[u8] = fn_off6 as ptr[u8]
+    *p_fn6 = 120 as u8 # 'x'
+    
+    let fn_off7: int = fn_addr + 7
+    let p_fn7: ptr[u8] = fn_off7 as ptr[u8]
+    *p_fn7 = 116 as u8 # 't'
+    
+    let mut fn_idx: int = 8
+    while fn_idx < 32:
+        let fn_off_z: int = fn_addr + fn_idx
+        let p_fn_z: ptr[u8] = fn_off_z as ptr[u8]
+        *p_fn_z = 0 as u8
+        fn_idx = fn_idx + 1
+        
+    let ent_off: int = fn_addr + 32
+    let p_ent_off: ptr[u32] = ent_off as ptr[u32]
+    *p_ent_off = 56 as u32
+    
+    let ent_csz: int = fn_addr + 36
+    let p_ent_csz: ptr[u32] = ent_csz as ptr[u32]
+    *p_ent_csz = 8 as u32
+    
+    let ent_usz: int = fn_addr + 40
+    let p_ent_usz: ptr[u32] = ent_usz as ptr[u32]
+    *p_ent_usz = 9 as u32
+    
+    # Data section: [0x50, 0x41, 0x41, 0x41, 0x41, 0x20, 0x05, 0x00]
+    let data_addr: int = arch_int + 56
+    let p_data: ptr[u8] = data_addr as ptr[u8]
+    *p_data = 80 as u8 # 0x50
+    
+    let d_off1: int = data_addr + 1
+    let p_d1: ptr[u8] = d_off1 as ptr[u8]
+    *p_d1 = 65 as u8 # 'A'
+    
+    let d_off2: int = data_addr + 2
+    let p_d2: ptr[u8] = d_off2 as ptr[u8]
+    *p_d2 = 65 as u8
+    
+    let d_off3: int = data_addr + 3
+    let p_d3: ptr[u8] = d_off3 as ptr[u8]
+    *p_d3 = 65 as u8
+    
+    let d_off4: int = data_addr + 4
+    let p_d4: ptr[u8] = d_off4 as ptr[u8]
+    *p_d4 = 65 as u8
+    
+    let d_off5: int = data_addr + 5
+    let p_d5: ptr[u8] = d_off5 as ptr[u8]
+    *p_d5 = 32 as u8
+    
+    let d_off6: int = data_addr + 6
+    let p_d6: ptr[u8] = d_off6 as ptr[u8]
+    *p_d6 = 5 as u8
+    
+    let d_off7: int = data_addr + 7
+    let p_d7: ptr[u8] = d_off7 as ptr[u8]
+    *p_d7 = 0 as u8
+    
+    let fd: int = cvfs_open(archive, "test.txt")
+    let out_buf: ptr = malloc(32)
+    let read_len: int = cvfs_read(archive, fd, out_buf)
+    
+    let out_buf_int: int = out_buf as int
+    let null_off: int = out_buf_int + read_len
+    let p_out_null: ptr[u8] = null_off as ptr[u8]
+    *p_out_null = 0 as u8
+    
+    print_string(2, 12, "CVFS file read: ", 10 as u8)
+    print_string(18, 12, out_buf as str, 11 as u8)
+    
+    free(archive)
+    free(out_buf)
+    
+    # Phase 6 Verification: Keyboard Mapping to UTF-8
+    init_keyboard()
+    let kbd_buf: ptr = malloc(8)
+    
+    # Translate normal 'q' key (scancode 16)
+    let len1: int = scancode_to_utf8(16 as u8, kbd_buf)
+    let kbd_buf_int: int = kbd_buf as int
+    let kbd_null_off1: int = kbd_buf_int + len1
+    let p_kbd_null1: ptr[u8] = kbd_null_off1 as ptr[u8]
+    *p_kbd_null1 = 0 as u8
+    print_string(2, 13, "Kbd 'q': ", 10 as u8)
+    print_string(11, 13, kbd_buf as str, 11 as u8)
+    
+    # Translate Unicode Cyrillic 'ф' key (scancode 26)
+    let len2: int = scancode_to_utf8(26 as u8, kbd_buf)
+    let kbd_null_off2: int = kbd_buf_int + len2
+    let p_kbd_null2: ptr[u8] = kbd_null_off2 as ptr[u8]
+    *p_kbd_null2 = 0 as u8
+    
+    # Print the raw UTF-8 bytes in hex to verify the mapping
+    let p_kbd: ptr[u8] = kbd_buf as ptr[u8]
+    let b0: u8 = *p_kbd
+    
+    let kbd_off1: int = kbd_buf_int + 1
+    let p_kbd1: ptr[u8] = kbd_off1 as ptr[u8]
+    let b1: u8 = *p_kbd1
+    
+    print_string(15, 13, "Unicode '[' (UTF8): ", 10 as u8)
+    print_hex(35, 13, b0 as int, 11 as u8)
+    print_hex(54, 13, b1 as int, 11 as u8)
+    
+    free(kbd_buf)
+    
+    # Phase 6 Verification: Update VGA hardware cursor position (Row 15, Col 2)
+    update_cursor(2, 15)
+    
     # Exception handling verification: trigger Divide-by-Zero
-    print_string(2, 12, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
+    print_string(2, 15, "Status: Testing exceptions, triggering division-by-zero...", 14 as u8)
     
     let a: u32 = 10 as u32
     let b: u32 = 0 as u32
     let c: u32 = a / b
     
     # We should never reach here if exception interception succeeds
-    print_string(2, 13, "Error: Exception verification failed!", 12 as u8)
+    print_string(2, 16, "Error: Exception verification failed!", 12 as u8)
     
     while 1 == 1:
         halt()

@@ -136,3 +136,18 @@ gdt64:
 gdt64_desc:
     .word . - gdt64 - 1
     .long gdt64
+
+.global outb
+outb:
+    mov %rdi, %rdx
+    mov %rsi, %rax
+    out %al, (%dx)
+    ret
+
+.global inb
+inb:
+    mov %rdi, %rdx
+    xor %rax, %rax
+    in (%dx), %al
+    ret
+
