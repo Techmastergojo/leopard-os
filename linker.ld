@@ -16,6 +16,7 @@ SECTIONS
     .rodata : ALIGN(4K)
     {
         *(.rodata)
+        *(.eh_frame)
     }
 
     .data : ALIGN(4K)
