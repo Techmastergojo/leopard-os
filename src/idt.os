@@ -91,6 +91,7 @@ fn set_idt_gate(num: int, handler_addr: int, selector: u16, flags: u8):
     *zero_ptr = 0 as u32
 
 extern "C" fn get_divide_by_zero_isr() -> int
+extern "C" fn get_syscall_isr() -> int
 
 # Initialize and load the IDT
 @unsafe
@@ -101,8 +102,10 @@ fn init_idt():
     let mut idtp: IDTPointer = IDTPointer { limit: limit, base: base }
     
     let isr_addr: int = get_divide_by_zero_isr()
-    
     set_idt_gate(0, isr_addr, 8 as u16, 142 as u8) # Code segment 0x08, flags 0x8E
+    
+    let syscall_isr_addr: int = get_syscall_isr()
+    set_idt_gate(128, syscall_isr_addr, 8 as u16, 238 as u8) # Code segment 0x08, flags 0xEE (DPL=3)
     
     let idtp_ptr: ptr = &idtp as ptr
     asm("lidt ($0)", in: idtp_ptr)

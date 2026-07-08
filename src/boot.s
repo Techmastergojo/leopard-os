@@ -258,4 +258,77 @@ get_task2_entry:
     mov $task2_entry, %rax
     ret
 
+.global get_syscall_isr
+get_syscall_isr:
+    mov $syscall_isr, %rax
+    ret
+
+.global syscall_isr
+.extern syscall_handler
+syscall_isr:
+    # Save register context
+    push %rax
+    push %rbx
+    push %rcx
+    push %rdx
+    push %rsi
+    push %rdi
+    push %rbp
+    push %r8
+    push %r9
+    push %r10
+    push %r11
+    push %r12
+    push %r13
+    push %r14
+    push %r15
+
+    # Align parameters for System V ABI:
+    # rdi: syscall number (from rax)
+    # rsi: param 1 (from rdi)
+    # rdx: param 2 (from rsi)
+    mov %rsi, %rdx
+    mov %rdi, %rsi
+    mov %rax, %rdi
+    call syscall_handler
+
+    # Store return value (in rax) to the pushed rax slot (offset 112 bytes)
+    mov %rax, 112(%rsp)
+
+    # Restore register context
+    pop %r15
+    pop %r14
+    pop %r13
+    pop %r12
+    pop %r11
+    pop %r10
+    pop %r9
+    pop %r8
+    pop %rbp
+    pop %rdi
+    pop %rsi
+    pop %rdx
+    pop %rcx
+    pop %rbx
+    pop %rax
+    iretq
+
+.global get_mock_elf_entry
+get_mock_elf_entry:
+    mov $mock_elf_program, %rax
+    ret
+
+.global mock_elf_program
+mock_elf_program:
+    mov $1, %rax           # Syscall 1: sys_print
+    mov $diag_msg, %rdi    # Parameter 1: string address
+    int $0x80
+    
+    mov $3, %rax           # Syscall 3: sys_exit
+    int $0x80
+
+diag_msg:
+    .string "Syscall: Hello from loaded ELF program using int 0x80!"
+
+
 

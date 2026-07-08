@@ -178,6 +178,8 @@ entry:
 
 declare i64 @"get_divide_by_zero_isr"()
 
+declare i64 @"get_syscall_isr"()
+
 define void @"init_idt"()
 {
 entry:
@@ -201,9 +203,16 @@ entry:
   %".12" = trunc i64 8 to i16
   %".13" = trunc i64 142 to i8
   call void @"set_idt_gate"(i64 0, i64 %"isr_addr_val", i16 %".12", i8 %".13")
-  %".15" = bitcast <{i16, i8*}>* %"IDTPointer_lit" to i8*
+  %".15" = call i64 @"get_syscall_isr"()
+  %"syscall_isr_addr" = alloca i64
+  store i64 %".15", i64* %"syscall_isr_addr"
+  %"syscall_isr_addr_val" = load i64, i64* %"syscall_isr_addr"
+  %".17" = trunc i64 8 to i16
+  %".18" = trunc i64 238 to i8
+  call void @"set_idt_gate"(i64 128, i64 %"syscall_isr_addr_val", i16 %".17", i8 %".18")
+  %".20" = bitcast <{i16, i8*}>* %"IDTPointer_lit" to i8*
   %"idtp_ptr" = alloca i8*
-  store i8* %".15", i8** %"idtp_ptr"
+  store i8* %".20", i8** %"idtp_ptr"
   %"idtp_ptr_val" = load i8*, i8** %"idtp_ptr"
   call void asm sideeffect "lidt ($0)", "r,~{memory},~{dirflag},~{fpsr},~{flags}"(i8* %"idtp_ptr_val")
   ret void

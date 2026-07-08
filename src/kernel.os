@@ -41,6 +41,10 @@ extern "C" fn mount_fs() -> int
 extern "C" fn write_file(filename: str, src_buf: ptr, size: int) -> int
 extern "C" fn read_file(filename: str, dest_buf: ptr) -> int
 
+# Phase 9 imports
+extern "C" fn get_mock_elf_entry() -> int
+extern "C" fn elf_load_and_spawn(elf_ptr: ptr, size: int, cap_token: int) -> int
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
@@ -306,6 +310,16 @@ fn kernel_main(magic: u32, addr: ptr):
     let mut read_res: int = 0
     let mut term_addr: int = 0
     let mut p_term: ptr[u8] = 0 as ptr[u8]
+    let mut elf_file: ptr = 0 as ptr
+    let mut t3: int = 0
+    let mut j: int = 0
+    let mut k_copy: int = 0
+    let mut code_src: int = 0
+    let mut code_dest: int = 0
+    let mut src_byte_addr: int = 0
+    let mut p_src: ptr[u8] = 0 as ptr[u8]
+    let mut dest_byte_addr: int = 0
+    let mut p_dest: ptr[u8] = 0 as ptr[u8]
 
     # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
@@ -612,16 +626,114 @@ fn kernel_main(magic: u32, addr: ptr):
     print_string(2, 14, "Status: Scheduler initialized!", 10 as u8)
     
     let t1_addr: int = get_task1_entry()
-    let t2_addr: int = get_task2_entry()
     cr3_val = get_cr3()
     
-    t1 = create_task(t1_addr as ptr, cr3_val, 15) # CAP_IPC is 4 (granted max 15)
-    t2 = create_task(t2_addr as ptr, cr3_val, 15)
+    t1 = create_task(t1_addr as ptr, cr3_val, 15)
     
-    print_string(2, 15, "Scheduler: Task 1 spawned (ID: ", 10 as u8)
-    print_hex(33, 15, t1, 10 as u8)
-    print_string(52, 15, "), Task 2 (ID: ", 10 as u8)
-    print_hex(67, 15, t2, 10 as u8)
+    # Construct mock ELF64 program header in memory
+    elf_file = malloc(128)
+    j = 0
+    while j < 128:
+        let b_addr: int = elf_file as int + j
+        let p_b: ptr[u8] = b_addr as ptr[u8]
+        *p_b = 0 as u8
+        j = j + 1
+        
+    # ELF64 Header fields
+    let p_magic: ptr[u32] = elf_file as ptr[u32]
+    *p_magic = 1179403647 # 0x464C457F (\x7F 'E' 'L' 'F')
+    
+    let off4: int = elf_file as int + 4
+    let class_ptr: ptr[u8] = off4 as ptr[u8]
+    *class_ptr = 2 as u8
+    
+    let off5: int = elf_file as int + 5
+    let data_ptr: ptr[u8] = off5 as ptr[u8]
+    *data_ptr = 1 as u8
+    
+    let off6: int = elf_file as int + 6
+    let ver_ptr: ptr[u8] = off6 as ptr[u8]
+    *ver_ptr = 1 as u8
+    
+    let off16: int = elf_file as int + 16
+    let type_ptr: ptr[u16] = off16 as ptr[u16]
+    *type_ptr = 2 as u16 # ET_EXEC
+    
+    let off18: int = elf_file as int + 18
+    let mach_ptr: ptr[u16] = off18 as ptr[u16]
+    *mach_ptr = 62 as u16 # EM_X86_64
+    
+    let vaddr_val: int = 536870912 # 0x20000000 (512MB)
+    
+    let off24: int = elf_file as int + 24
+    let entry_ptr: ptr[int] = off24 as ptr[int]
+    *entry_ptr = vaddr_val
+    
+    let off32: int = elf_file as int + 32
+    let phoff_ptr: ptr[int] = off32 as ptr[int]
+    *phoff_ptr = 64
+    
+    let off52: int = elf_file as int + 52
+    let ehsz_ptr: ptr[u16] = off52 as ptr[u16]
+    *ehsz_ptr = 64 as u16
+    
+    let off54: int = elf_file as int + 54
+    let phent_ptr: ptr[u16] = off54 as ptr[u16]
+    *phent_ptr = 56 as u16
+    
+    let off56: int = elf_file as int + 56
+    let phnum_ptr: ptr[u16] = off56 as ptr[u16]
+    *phnum_ptr = 1 as u16
+    
+    # PT_LOAD Program Header at offset 64
+    let off64: int = elf_file as int + 64
+    let ph_type_ptr: ptr[u32] = off64 as ptr[u32]
+    *ph_type_ptr = 1 as u32 # PT_LOAD
+    
+    let off68: int = elf_file as int + 68
+    let ph_flags_ptr: ptr[u32] = off68 as ptr[u32]
+    *ph_flags_ptr = 7 as u32 # PF_X | PF_W | PF_R
+    
+    let off72: int = elf_file as int + 72
+    let ph_offset_ptr: ptr[int] = off72 as ptr[int]
+    *ph_offset_ptr = 120
+    
+    let off80: int = elf_file as int + 80
+    let ph_vaddr_ptr: ptr[int] = off80 as ptr[int]
+    *ph_vaddr_ptr = vaddr_val
+    
+    let off96: int = elf_file as int + 96
+    let ph_filesz_ptr: ptr[int] = off96 as ptr[int]
+    *ph_filesz_ptr = 25
+    
+    let off104: int = elf_file as int + 104
+    let ph_memsz_ptr: ptr[int] = off104 as ptr[int]
+    *ph_memsz_ptr = 25
+    
+    # Copy mock program code bytes into the ELF buffer at offset 120
+    code_src = get_mock_elf_entry() + 8
+    code_dest = elf_file as int + 120
+    k_copy = 0
+    while k_copy < 25:
+        src_byte_addr = code_src + k_copy
+        p_src = src_byte_addr as ptr[u8]
+        dest_byte_addr = code_dest + k_copy
+        p_dest = dest_byte_addr as ptr[u8]
+        *p_dest = *p_src
+        k_copy = k_copy + 1
+        
+    # Spawn Tasks using ELF loader
+    t2 = elf_load_and_spawn(elf_file, 128, 15) # CAP_WRITE enabled
+    t3 = elf_load_and_spawn(elf_file, 128, 14) # CAP_WRITE disabled!
+    
+    free(elf_file)
+    
+    print_string(2, 15, "Spawned T1: ", 10 as u8)
+    print_hex(14, 15, t1, 10 as u8)
+    print_string(25, 15, "T2 (ELF Authorized): ", 10 as u8)
+    print_hex(46, 15, t2, 10 as u8)
+    print_string(57, 15, "T3 (Unauthorized): ", 10 as u8)
+    print_hex(76, 15, t3, 10 as u8)
     
     # Switch context to Task 1 first to start the diagnostic multitasking sequence!
     yield_task()
