@@ -330,5 +330,111 @@ mock_elf_program:
 diag_msg:
     .string "Syscall: Hello from loaded ELF program using int 0x80!"
 
+.global ap_stack_ptr
+ap_stack_ptr:
+    .quad 0
+
+.global get_ap_trampoline_addr
+get_ap_trampoline_addr:
+    mov $ap_trampoline_start, %rax
+    ret
+
+.global get_ap_trampoline_size
+get_ap_trampoline_size:
+    mov $(ap_trampoline_end - ap_trampoline_start), %rax
+    ret
+
+.global set_ap_stack_ptr
+set_ap_stack_ptr:
+    mov %rdi, ap_stack_ptr(%rip)
+    ret
+
+
+.align 4096
+.code16
+.global ap_trampoline_start
+ap_trampoline_start:
+    cli
+    xor %ax, %ax
+    mov %ax, %ds
+    mov %ax, %es
+    mov %ax, %ss
+    
+    # Load 32-bit temporary GDT using relative offset at 0x8000
+    lgdtl (ap_gdt_desc - ap_trampoline_start + 0x8000)
+    
+    # Enable Protected Mode (CR0 Bit 0 = 1)
+    mov %cr0, %eax
+    or $1, %eax
+    mov %eax, %cr0
+    
+    # Far jump to Protected Mode
+    ljmp $0x08, $(ap_start32 - ap_trampoline_start + 0x8000)
+
+ap_gdt:
+    .quad 0x0000000000000000 # Null descriptor
+    .quad 0x00cf9a000000ffff # 32-bit Code descriptor (0x08)
+    .quad 0x00cf92000000ffff # 32-bit Data descriptor (0x10)
+ap_gdt_desc:
+    .word 23 # limit (3 entries * 8 bytes - 1 = 23)
+    .long (ap_gdt - ap_trampoline_start + 0x8000)
+
+.code32
+ap_start32:
+    mov $0x10, %ax
+    mov %ax, %ds
+    mov %ax, %es
+    mov %ax, %ss
+    
+    # Load CR3 with PML4 address
+    mov $0x10a000, %eax
+    mov %eax, %cr3
+    
+    # Enable PAE in CR4
+    mov %cr4, %eax
+    or $0x20, %eax
+    mov %eax, %cr4
+    
+    # Enable Long Mode in EFER MSR
+    mov $0xC0000080, %ecx
+    rdmsr
+    or $0x100, %eax
+    wrmsr
+    
+    # Enable Paging
+    mov %cr0, %eax
+    or $0x80000000, %eax
+    mov %eax, %cr0
+    
+    # Load 64-bit GDT
+    lgdt gdt64_desc
+    
+    # Jump into 64-bit Long Mode
+    ljmp $0x08, $ap_start64
+
+.code64
+.extern ap_kernel_main
+ap_start64:
+    mov $0x10, %ax
+    mov %ax, %ds
+    mov %ax, %es
+    mov %ax, %fs
+    mov %ax, %gs
+    mov %ax, %ss
+    
+    # Load AP stack pointer
+    mov ap_stack_ptr, %rsp
+    
+    # Call core entry point
+    call ap_kernel_main
+    
+1:
+    cli
+    hlt
+    jmp 1b
+
+ap_trampoline_end:
+
+
 
 

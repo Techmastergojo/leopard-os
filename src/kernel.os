@@ -45,6 +45,10 @@ extern "C" fn read_file(filename: str, dest_buf: ptr) -> int
 extern "C" fn get_mock_elf_entry() -> int
 extern "C" fn elf_load_and_spawn(elf_ptr: ptr, size: int, cap_token: int) -> int
 
+# Phase 10 imports
+extern "C" fn init_lapic()
+extern "C" fn boot_ap_cores()
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
@@ -362,6 +366,11 @@ fn kernel_main(magic: u32, addr: ptr):
     # Initialize the Heap Allocator
     init_allocator()
     print_string(2, 6, "Status: Heap Allocator (Slab/First-Fit) active!", 10 as u8)
+    
+    # Initialize Local APIC and Boot AP cores
+    init_lapic()
+    print_string(2, 18, "Status: Local APIC initialized on Boot Core!", 10 as u8)
+    boot_ap_cores()
     
     # Allocation verification tests
     p1 = malloc(128)
