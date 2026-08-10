@@ -1,0 +1,30 @@
+# Compiled Object files
+*.o
+*.ll
+
+# Compiled Kernel Binary
+kernel.elf
+kernel.bin
+kernel.iso
+
+# Build directories
+build/
+dist/
+*.img
+
+# QEMU Log files
+qemu_log.txt
+*.log
+
+# OS-Lang Playground
+__pycache__/
+*.pyc
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

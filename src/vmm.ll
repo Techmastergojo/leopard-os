@@ -13,6 +13,13 @@ entry:
   store i8* %"page_ptr", i8** %"page_ptr.1"
   %"i" = alloca i64
   store i64 0, i64* %"i"
+  %"offset" = alloca i64
+  store i64 0, i64* %"offset"
+  %"addr" = alloca i64
+  store i64 0, i64* %"addr"
+  %".7" = inttoptr i64 0 to i64*
+  %"p_entry" = alloca i64*
+  store i64* %".7", i64** %"p_entry"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -21,18 +28,15 @@ while.cond:
 while.body:
   %"i_val.1" = load i64, i64* %"i"
   %"mul" = mul i64 %"i_val.1", 8
-  %"offset" = alloca i64
   store i64 %"mul", i64* %"offset"
   %"page_ptr_val" = load i8*, i8** %"page_ptr.1"
-  %".8" = ptrtoint i8* %"page_ptr_val" to i64
+  %".12" = ptrtoint i8* %"page_ptr_val" to i64
   %"offset_val" = load i64, i64* %"offset"
-  %"add" = add i64 %".8", %"offset_val"
-  %"addr" = alloca i64
+  %"add" = add i64 %".12", %"offset_val"
   store i64 %"add", i64* %"addr"
   %"addr_val" = load i64, i64* %"addr"
-  %".10" = inttoptr i64 %"addr_val" to i64*
-  %"p_entry" = alloca i64*
-  store i64* %".10", i64** %"p_entry"
+  %".14" = inttoptr i64 %"addr_val" to i64*
+  store i64* %".14", i64** %"p_entry"
   %"p_entry_val" = load i64*, i64** %"p_entry"
   store i64 0, i64* %"p_entry_val"
   %"i_val.2" = load i64, i64* %"i"

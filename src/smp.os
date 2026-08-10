@@ -4,7 +4,9 @@ extern "C" fn get_ap_trampoline_addr() -> int
 extern "C" fn get_ap_trampoline_size() -> int
 extern "C" fn set_ap_stack_ptr(addr: int)
 extern "C" fn alloc_page() -> ptr
-extern "C" fn print_string(col: int, row: int, s: str, color: u8)
+extern "C" fn print_string(c: int, r: int, s: str, color: u8)
+extern "C" fn get_cr3() -> int
+extern "C" fn map_page(pml4_addr: ptr, virt_addr: int, phys_addr: int, flags: int)
 
 @unsafe
 fn lapic_read(reg: int) -> int:
@@ -27,6 +29,11 @@ fn smp_delay(count: int):
 # Initialize Local APIC on the current CPU core
 @unsafe
 fn init_lapic():
+    # Map the LAPIC register page: 4276092928 (0xFEE00000)
+    let lapic_phys: int = 4276092928
+    let cr3_val: int = get_cr3()
+    map_page(cr3_val as ptr, lapic_phys, lapic_phys, 7)
+    
     # Enable LAPIC: write Spurious Vector = 0xFF (255) | APIC Enable (256) = 511 to register 0xF0 (240)
     lapic_write(240, 511)
 

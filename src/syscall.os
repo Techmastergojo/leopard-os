@@ -4,7 +4,7 @@ extern "C" fn get_current_task_idx() -> int
 extern "C" fn get_task_cap(idx: int) -> int
 extern "C" fn set_task_state(idx: int, val: int)
 extern "C" fn yield_task()
-extern "C" fn print_string(col: int, row: int, s: str, color: u8)
+extern "C" fn print_string(c: int, r: int, s: str, color: u8)
 
 @unsafe
 fn syscall_handler(num: int, arg1: int, arg2: int) -> int:

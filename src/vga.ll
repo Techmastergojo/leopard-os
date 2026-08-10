@@ -2,26 +2,26 @@
 target triple = "i386-unknown-none-elf"
 target datalayout = ""
 
-define void @"print_char"(i64 %"col", i64 %"row", i8 %"c", i8 %"color")
+define void @"print_char"(i64 %"cx", i64 %"ry", i8 %"c", i8 %"color")
 {
 entry:
-  %"col.1" = alloca i64
-  store i64 %"col", i64* %"col.1"
-  %"row.1" = alloca i64
-  store i64 %"row", i64* %"row.1"
+  %"cx.1" = alloca i64
+  store i64 %"cx", i64* %"cx.1"
+  %"ry.1" = alloca i64
+  store i64 %"ry", i64* %"ry.1"
   %"c.1" = alloca i8
   store i8 %"c", i8* %"c.1"
   %"color.1" = alloca i8
   store i8 %"color", i8* %"color.1"
   %"vga_base" = alloca i64
   store i64 753664, i64* %"vga_base"
-  %"row_val" = load i64, i64* %"row.1"
-  %"mul" = mul i64 %"row_val", 80
+  %"ry_val" = load i64, i64* %"ry.1"
+  %"mul" = mul i64 %"ry_val", 80
   %"row_offset" = alloca i64
   store i64 %"mul", i64* %"row_offset"
   %"row_offset_val" = load i64, i64* %"row_offset"
-  %"col_val" = load i64, i64* %"col.1"
-  %"add" = add i64 %"row_offset_val", %"col_val"
+  %"cx_val" = load i64, i64* %"cx.1"
+  %"add" = add i64 %"row_offset_val", %"cx_val"
   %"total_offset" = alloca i64
   store i64 %"add", i64* %"total_offset"
   %"total_offset_val" = load i64, i64* %"total_offset"
@@ -54,13 +54,13 @@ entry:
   ret void
 }
 
-define void @"print_string"(i64 %"col", i64 %"row", i8* %"s", i8 %"color")
+define void @"print_string"(i64 %"cx", i64 %"ry", i8* %"s", i8 %"color")
 {
 entry:
-  %"col.1" = alloca i64
-  store i64 %"col", i64* %"col.1"
-  %"row.1" = alloca i64
-  store i64 %"row", i64* %"row.1"
+  %"cx.1" = alloca i64
+  store i64 %"cx", i64* %"cx.1"
+  %"ry.1" = alloca i64
+  store i64 %"ry", i64* %"ry.1"
   %"s.1" = alloca i8*
   store i8* %"s", i8** %"s.1"
   %"color.1" = alloca i8
@@ -68,9 +68,9 @@ entry:
   %"s_val" = load i8*, i8** %"s.1"
   %"p" = alloca i8*
   store i8* %"s_val", i8** %"p"
-  %"col_val" = load i64, i64* %"col.1"
+  %"cx_val" = load i64, i64* %"cx.1"
   %"current_col" = alloca i64
-  store i64 %"col_val", i64* %"current_col"
+  store i64 %"cx_val", i64* %"current_col"
   %"p_val" = load i8*, i8** %"p"
   %".12" = load i8, i8* %"p_val"
   %"val" = alloca i8
@@ -85,10 +85,10 @@ while.cond:
   br i1 %"neq", label %"while.body", label %"while.end"
 while.body:
   %"current_col_val" = load i64, i64* %"current_col"
-  %"row_val" = load i64, i64* %"row.1"
+  %"ry_val" = load i64, i64* %"ry.1"
   %"val_val.1" = load i8, i8* %"val"
   %"color_val" = load i8, i8* %"color.1"
-  call void @"print_char"(i64 %"current_col_val", i64 %"row_val", i8 %"val_val.1", i8 %"color_val")
+  call void @"print_char"(i64 %"current_col_val", i64 %"ry_val", i8 %"val_val.1", i8 %"color_val")
   %"p_val.1" = load i8*, i8** %"p"
   %".19" = ptrtoint i8* %"p_val.1" to i64
   %"add" = add i64 %".19", 1

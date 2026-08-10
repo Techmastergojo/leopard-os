@@ -1,10 +1,10 @@
 # vga.os - VGA text mode driver in OS-Lang
 
 @unsafe
-fn print_char(col: int, row: int, c: u8, color: u8):
+fn print_char(cx: int, ry: int, c: u8, color: u8):
     let vga_base: int = 753664 # 0xB8000
-    let row_offset: int = row * 80
-    let total_offset: int = row_offset + col
+    let row_offset: int = ry * 80
+    let total_offset: int = row_offset + cx
     let offset: int = total_offset * 2
     
     let char_addr: int = vga_base + offset
@@ -17,15 +17,15 @@ fn print_char(col: int, row: int, c: u8, color: u8):
     *color_ptr = color
 
 @unsafe
-fn print_string(col: int, row: int, s: str, color: u8):
+fn print_string(cx: int, ry: int, s: str, color: u8):
     let mut p: ptr[u8] = s as ptr[u8]
-    let mut current_col: int = col
+    let mut current_col: int = cx
     let mut val: u8 = *p
     let mut next_addr: int = 0
     
     # Loop until null terminator
     while val != 0:
-        print_char(current_col, row, val, color)
+        print_char(current_col, ry, val, color)
         next_addr = p as int + 1
         p = next_addr as ptr[u8]
         current_col = current_col + 1

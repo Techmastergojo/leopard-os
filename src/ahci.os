@@ -4,6 +4,8 @@ extern "C" fn inl(port: u16) -> int
 extern "C" fn outl(port: u16, val: int) -> int
 extern "C" fn malloc(size: int) -> ptr
 extern "C" fn free(p: ptr)
+extern "C" fn get_cr3() -> int
+extern "C" fn map_page(pml4_addr: ptr, virt_addr: int, phys_addr: int, flags: int)
 
 @unsafe
 fn pci_config_read(bus: int, slot: int, func: int, offset: int) -> int:
@@ -25,18 +27,31 @@ fn find_ahci_bar5() -> int:
     let mut found: int = 0
     let mut target_bar: int = 0
     
+    let mut id_reg: int = 0
+    let mut class_reg: int = 0
+    let mut class_shift: int = 0
+    let mut class_code: int = 0
+    let mut subclass_shift: int = 0
+    let mut subclass_code: int = 0
+    let mut cmd_reg: int = 0
+    let mut new_cmd: int = 0
+    let mut bus_s: int = 0
+    let mut slot_s: int = 0
+    let mut func_s: int = 0
+    let mut addr: int = 0
+    
     while bus < 8:
         slot = 0
         while slot < 32:
             func = 0
             while func < 8:
-                let id_reg: int = pci_config_read(bus, slot, func, 0)
+                id_reg = pci_config_read(bus, slot, func, 0)
                 if id_reg != 0 - 1:
-                    let class_reg: int = pci_config_read(bus, slot, func, 8)
-                    let class_shift: int = class_reg >> 24
-                    let class_code: int = class_shift & 255
-                    let subclass_shift: int = class_reg >> 16
-                    let subclass_code: int = subclass_shift & 255
+                    class_reg = pci_config_read(bus, slot, func, 8)
+                    class_shift = class_reg >> 24
+                    class_code = class_shift & 255
+                    subclass_shift = class_reg >> 16
+                    subclass_code = subclass_shift & 255
                     
                     if class_code == 1:
                         if subclass_code == 6:
@@ -44,13 +59,13 @@ fn find_ahci_bar5() -> int:
                             target_bar = pci_config_read(bus, slot, func, 36) # BAR5 is offset 0x24 (36)
                             
                             # Enable Bus Mastering and Memory Space
-                            let cmd_reg: int = pci_config_read(bus, slot, func, 4)
-                            let new_cmd: int = cmd_reg | 6
+                            cmd_reg = pci_config_read(bus, slot, func, 4)
+                            new_cmd = cmd_reg | 6
                             
-                            let bus_s: int = bus << 16
-                            let slot_s: int = slot << 11
-                            let func_s: int = func << 8
-                            let addr: int = 2147483648 | bus_s | slot_s | func_s | 4
+                            bus_s = bus << 16
+                            slot_s = slot << 11
+                            func_s = func << 8
+                            addr = 2147483648 | bus_s | slot_s | func_s | 4
                             outl(3320 as u16, addr)
                             outl(3324 as u16, new_cmd)
                             
@@ -140,9 +155,11 @@ fn ahci_cmd_send(port_addr: int, cmd_list_phys: int, cmd_table_phys: int, is_wri
     
     # 3. Setup Command Table (CFIS)
     let mut i: int = 0
+    let mut next_tbl: int = 0
+    let mut p_t: ptr[u8] = 0 as ptr[u8]
     while i < 128:
-        let next_tbl: int = cmd_table_phys + i
-        let p_t: ptr[u8] = next_tbl as ptr[u8]
+        next_tbl = cmd_table_phys + i
+        p_t = next_tbl as ptr[u8]
         *p_t = 0 as u8
         i = i + 1
         
@@ -255,6 +272,11 @@ fn init_ahci() -> int:
         
     let hba_mask: int = 0 - 4096
     let hba_base: int = bar5 & hba_mask
+    
+    # Map the AHCI BAR memory-mapped I/O page
+    let cr3_val: int = get_cr3()
+    map_page(cr3_val as ptr, hba_base, hba_base, 7)
+    
     let port_addr: int = hba_base + 256
     
     # Check SATA status
@@ -301,10 +323,13 @@ fn init_ahci() -> int:
     
     let mut spins: int = 0
     let mut active: int = 1
+    let mut cur_cmd: int = 0
+    let mut cr: int = 0
+    let mut fr: int = 0
     while active == 1:
-        let cur_cmd: int = *p_cmd as int
-        let cr: int = cur_cmd & 32768
-        let fr: int = cur_cmd & 16384
+        cur_cmd = *p_cmd as int
+        cr = cur_cmd & 32768
+        fr = cur_cmd & 16384
         if cr == 0:
             if fr == 0:
                 active = 0
@@ -329,7 +354,7 @@ fn init_ahci() -> int:
     *p_fbu = 0 as u32
     
     # Enable FIS Receive
-    let mut cur_cmd: int = *p_cmd as int
+    cur_cmd = *p_cmd as int
     cur_cmd = cur_cmd | 16
     *p_cmd = cur_cmd as u32
     

@@ -146,8 +146,8 @@ fn create_task(entry: ptr, cr3: int, cap: int) -> int:
     let mut found_idx: int = 0 - 1
     
     while idx < 16:
-        let state: int = get_task_state(idx)
-        if state == 0:
+        let task_st: int = get_task_state(idx)
+        if task_st == 0:
             found_idx = idx
             idx = 16 # break
         idx = idx + 1
@@ -196,24 +196,29 @@ fn yield_task():
     let mut found: int = 0
     let mut i: int = 0
     let mut temp_next: int = 0
-    let mut state: int = 0
+    let mut task_st: int = 0
     let mut current_rsp_addr: int = 0
     let mut next_rsp_val: int = 0
     let mut next_cr3_val: int = 0
+    let mut current_state: int = 0
     
     while i < 16:
         temp_next = next_idx + 1
         next_idx = temp_next & 15
         
-        state = get_task_state(next_idx)
-        if state == 1: # Ready
+        task_st = get_task_state(next_idx)
+        if task_st == 1: # Ready
             found = 1
             i = 16 # break
+            
         i = i + 1
         
     if found == 1:
-        # Mark current running task as ready
-        set_task_state(current_idx, 1)
+        # Mark current running task as ready only if it was running
+        current_state = get_task_state(current_idx)
+        if current_state == 2:
+            set_task_state(current_idx, 1)
+            
         # Mark next task as running
         set_task_state(next_idx, 2)
         set_current_task_idx(next_idx)

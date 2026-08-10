@@ -1,6 +1,8 @@
 # keyboard.os - Keyboard mapping driver with UTF-8 Unicode support
 
 extern "C" fn inb(port: u16) -> u8
+extern "C" fn get_hacker_space() -> int
+extern "C" fn get_gamer_mode() -> int
 
 @unsafe
 fn get_kbd_state_addr() -> int:
@@ -29,6 +31,20 @@ fn get_caps_state() -> u8:
 fn set_caps_state(val: u8):
     let addr: int = get_kbd_state_addr()
     let offset_addr: int = addr + 1
+    let p: ptr[u8] = offset_addr as ptr[u8]
+    *p = val
+
+@unsafe
+fn get_alt_state() -> u8:
+    let addr: int = get_kbd_state_addr()
+    let offset_addr: int = addr + 2
+    let p: ptr[u8] = offset_addr as ptr[u8]
+    return *p
+
+@unsafe
+fn set_alt_state(val: u8):
+    let addr: int = get_kbd_state_addr()
+    let offset_addr: int = addr + 2
     let p: ptr[u8] = offset_addr as ptr[u8]
     *p = val
 
@@ -138,10 +154,18 @@ fn init_keyboard():
     define_key_bytes(49 as u8, 110 as u8, 0 as u8, 0 as u8, 1 as u8, 78 as u8, 0 as u8, 0 as u8, 1 as u8)  # n / N
     define_key_bytes(50 as u8, 109 as u8, 0 as u8, 0 as u8, 1 as u8, 77 as u8, 0 as u8, 0 as u8, 1 as u8)  # m / M
     
-    # 3. Unicode Demonstration: Map key '[' (scancode 26) to Cyrillic 'ф' (UTF-8: 0xD1, 0x84)
-    # This proves that our dynamic structure accepts multi-byte sequences directly
-    define_key_bytes(26 as u8, 209 as u8, 132 as u8, 0 as u8, 2 as u8, 209 as u8, 132 as u8, 0 as u8, 2 as u8)
-
+    # 3. Punctuation Keys
+    define_key_bytes(12 as u8, 45 as u8, 0 as u8, 0 as u8, 1 as u8, 95 as u8, 0 as u8, 0 as u8, 1 as u8)   # - / _
+    define_key_bytes(13 as u8, 61 as u8, 0 as u8, 0 as u8, 1 as u8, 43 as u8, 0 as u8, 0 as u8, 1 as u8)   # = / +
+    define_key_bytes(26 as u8, 91 as u8, 0 as u8, 0 as u8, 1 as u8, 123 as u8, 0 as u8, 0 as u8, 1 as u8)  # [ / {
+    define_key_bytes(27 as u8, 93 as u8, 0 as u8, 0 as u8, 1 as u8, 125 as u8, 0 as u8, 0 as u8, 1 as u8)  # ] / }
+    define_key_bytes(39 as u8, 59 as u8, 0 as u8, 0 as u8, 1 as u8, 58 as u8, 0 as u8, 0 as u8, 1 as u8)   # ; / :
+    define_key_bytes(40 as u8, 39 as u8, 0 as u8, 0 as u8, 1 as u8, 34 as u8, 0 as u8, 0 as u8, 1 as u8)   # ' / "
+    define_key_bytes(41 as u8, 96 as u8, 0 as u8, 0 as u8, 1 as u8, 126 as u8, 0 as u8, 0 as u8, 1 as u8)  # ` / ~
+    define_key_bytes(43 as u8, 92 as u8, 0 as u8, 0 as u8, 1 as u8, 124 as u8, 0 as u8, 0 as u8, 1 as u8)  # \ / |
+    define_key_bytes(51 as u8, 44 as u8, 0 as u8, 0 as u8, 1 as u8, 60 as u8, 0 as u8, 0 as u8, 1 as u8)   # , / <
+    define_key_bytes(52 as u8, 46 as u8, 0 as u8, 0 as u8, 1 as u8, 62 as u8, 0 as u8, 0 as u8, 1 as u8)   # . / >
+    define_key_bytes(53 as u8, 47 as u8, 0 as u8, 0 as u8, 1 as u8, 63 as u8, 0 as u8, 0 as u8, 1 as u8)   # / / ?
 # Converts a scancode to a UTF-8 character string copied to dest. Returns length.
 @unsafe
 fn scancode_to_utf8(scancode: u8, dest: ptr) -> int:
@@ -173,6 +197,13 @@ fn scancode_to_utf8(scancode: u8, dest: ptr) -> int:
                 set_caps_state(1 as u8)
             else:
                 set_caps_state(0 as u8)
+        return 0
+        
+    if key == 56: # Left Alt
+        if is_release == 0:
+            set_alt_state(1 as u8)
+        else:
+            set_alt_state(0 as u8)
         return 0
         
     if is_release == 1:
@@ -232,9 +263,11 @@ fn poll_keyboard() -> u8:
     let status: u8 = inb(100 as u16)
     let status_int: int = status as int
     let temp_bit: int = status_int & 1
+    let aux_bit: int = status_int & 32
     
     if temp_bit == 1:
-        let scancode: u8 = inb(96 as u16)
-        return scancode
+        if aux_bit == 0:
+            let scancode: u8 = inb(96 as u16)
+            return scancode
         
     return 0 as u8

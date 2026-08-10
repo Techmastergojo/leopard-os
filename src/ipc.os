@@ -88,8 +88,8 @@ fn ipc_send_small(sender_id: int, receiver_id: int, src_buf: ptr, dest_buf: ptr,
     if has_ipc_cap == 0:
         return 0 - 1 # Error: CAP_IPC permission denied
         
-    let state: int = get_task_state(receiver_id)
-    if state == 0:
+    let task_st: int = get_task_state(receiver_id)
+    if task_st == 0:
         return 0 - 2 # Error: Receiver task not active
         
     let mut i: int = 0
@@ -120,8 +120,8 @@ fn ipc_transfer_page(sender_id: int, receiver_id: int, src_virt: int, dest_virt:
     if has_ipc_cap == 0:
         return 0 - 1 # Error: CAP_IPC permission denied
         
-    let state: int = get_task_state(receiver_id)
-    if state == 0:
+    let task_st: int = get_task_state(receiver_id)
+    if task_st == 0:
         return 0 - 2 # Error: Receiver task not active
         
     # Virtual addresses must be page-aligned

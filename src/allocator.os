@@ -40,15 +40,15 @@ fn set_block_next(block: int, val: ptr):
 @unsafe
 fn init_allocator():
     # Store the heap start pointer in a fixed memory location (0x2FFF00)
-    let heap_head_storage: int = 3145472 # 0x2FFF00
+    let heap_head_storage: int = 2093056 # 0x1FF000
     let heap_start: int = 2097152 # 0x200000 (2MB mark)
     
     let p_head: ptr[int] = heap_head_storage as ptr[int]
     *p_head = heap_start
     
-    # Setup initial large block (1MB total space)
-    # Size of data = 1MB - 24 bytes header = 1048552 bytes
-    set_block_size(heap_start, 1048552)
+    # Setup initial large block (8MB total space)
+    # Size of data = 8MB - 24 bytes header = 8388584 bytes
+    set_block_size(heap_start, 8388584)
     set_block_free(heap_start, 1 as u8)
     set_block_next(heap_start, 0 as ptr)
 
@@ -59,7 +59,7 @@ fn malloc(size: int) -> ptr:
     let temp_shift: int = temp_align >> 3
     let aligned_size: int = temp_shift << 3
     
-    let heap_head_storage: int = 3145472 # 0x2FFF00
+    let heap_head_storage: int = 2093056 # 0x1FF000
     let p_head: ptr[int] = heap_head_storage as ptr[int]
     let mut current: int = *p_head
     
@@ -129,7 +129,7 @@ fn free(p_val: ptr):
     set_block_free(block_addr, 1 as u8)
     
     # Coalesce contiguous free blocks
-    let heap_head_storage: int = 3145472
+    let heap_head_storage: int = 2093056
     let p_head: ptr[int] = heap_head_storage as ptr[int]
     let mut current: int = *p_head
     

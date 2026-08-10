@@ -12,6 +12,10 @@ declare i8* @"alloc_page"()
 
 declare void @"print_string"(i64 %".1", i64 %".2", i8* %".3", i8 %".4")
 
+declare i64 @"get_cr3"()
+
+declare void @"map_page"(i8* %".1", i64 %".2", i64 %".3", i64 %".4")
+
 define i64 @"lapic_read"(i64 %"reg")
 {
 entry:
@@ -76,6 +80,16 @@ while.end:
 define void @"init_lapic"()
 {
 entry:
+  %"lapic_phys" = alloca i64
+  store i64 4276092928, i64* %"lapic_phys"
+  %".3" = call i64 @"get_cr3"()
+  %"cr3_val" = alloca i64
+  store i64 %".3", i64* %"cr3_val"
+  %"cr3_val_val" = load i64, i64* %"cr3_val"
+  %".5" = inttoptr i64 %"cr3_val_val" to i8*
+  %"lapic_phys_val" = load i64, i64* %"lapic_phys"
+  %"lapic_phys_val.1" = load i64, i64* %"lapic_phys"
+  call void @"map_page"(i8* %".5", i64 %"lapic_phys_val", i64 %"lapic_phys_val.1", i64 7)
   call void @"lapic_write"(i64 240, i64 511)
   ret void
 }

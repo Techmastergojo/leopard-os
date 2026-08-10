@@ -7,10 +7,14 @@ extern "C" fn free_page(p: ptr)
 @unsafe
 fn zero_page(page_ptr: ptr):
     let mut i: int = 0
+    let mut offset: int = 0
+    let mut addr: int = 0
+    let mut p_entry: ptr[int] = 0 as ptr[int]
+    
     while i < 512:
-        let offset: int = i * 8
-        let addr: int = page_ptr as int + offset
-        let p_entry: ptr[int] = addr as ptr[int]
+        offset = i * 8
+        addr = page_ptr as int + offset
+        p_entry = addr as ptr[int]
         *p_entry = 0
         i = i + 1
 

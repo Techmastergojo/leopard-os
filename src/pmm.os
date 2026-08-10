@@ -3,7 +3,7 @@
 # Helper to allocate a physical page frame
 @unsafe
 fn alloc_page() -> ptr:
-    let bitmap_base: int = 5242880 # 0x500000 (5MB)
+    let bitmap_base: int = 11534336 # 0xB00000 (11MB)
     let max_pages: int = 262144 # Supports up to 1GB RAM (262144 pages)
     let mut i: int = 0
     
@@ -56,7 +56,7 @@ fn free_page(page_addr: ptr):
     let addr_val: int = page_addr as int
     let idx: int = addr_val / 4096
     
-    let bitmap_base: int = 5242880 # 0x500000 (5MB)
+    let bitmap_base: int = 11534336 # 0xB00000 (11MB)
     let byte_offset: int = idx / 8
     let bit_offset: int = idx & 7
     
@@ -79,7 +79,7 @@ fn free_page(page_addr: ptr):
 # Initialize the PMM using the Multiboot memory map
 @unsafe
 fn init_pmm(mbi_addr: ptr):
-    let bitmap_base: int = 5242880 # 0x500000 (5MB)
+    let bitmap_base: int = 11534336 # 0xB00000 (11MB)
     let max_pages: int = 262144 # 1GB
     
     # 1. Mark all pages as allocated (1) by default

@@ -377,10 +377,10 @@ while.cond:
 while.body:
   %"idx_val.1" = load i64, i64* %"idx"
   %".12" = call i64 @"get_task_state"(i64 %"idx_val.1")
-  %"state" = alloca i64
-  store i64 %".12", i64* %"state"
-  %"state_val" = load i64, i64* %"state"
-  %"eq" = icmp eq i64 %"state_val", 0
+  %"task_st" = alloca i64
+  store i64 %".12", i64* %"task_st"
+  %"task_st_val" = load i64, i64* %"task_st"
+  %"eq" = icmp eq i64 %"task_st_val", 0
   br i1 %"eq", label %"if.then", label %"if.merge"
 while.end:
   %"found_idx_val" = load i64, i64* %"found_idx"
@@ -503,14 +503,16 @@ entry:
   store i64 0, i64* %"i"
   %"temp_next" = alloca i64
   store i64 0, i64* %"temp_next"
-  %"state" = alloca i64
-  store i64 0, i64* %"state"
+  %"task_st" = alloca i64
+  store i64 0, i64* %"task_st"
   %"current_rsp_addr" = alloca i64
   store i64 0, i64* %"current_rsp_addr"
   %"next_rsp_val" = alloca i64
   store i64 0, i64* %"next_rsp_val"
   %"next_cr3_val" = alloca i64
   store i64 0, i64* %"next_cr3_val"
+  %"current_state" = alloca i64
+  store i64 0, i64* %"current_state"
   br label %"while.cond"
 while.cond:
   %"i_val" = load i64, i64* %"i"
@@ -521,12 +523,13 @@ while.body:
   %"add" = add i64 %"next_idx_val", 1
   store i64 %"add", i64* %"temp_next"
   %"temp_next_val" = load i64, i64* %"temp_next"
-  store i64 %"temp_next_val", i64* %"next_idx"
+  %"and" = and i64 %"temp_next_val", 15
+  store i64 %"and", i64* %"next_idx"
   %"next_idx_val.1" = load i64, i64* %"next_idx"
-  %".16" = call i64 @"get_task_state"(i64 %"next_idx_val.1")
-  store i64 %".16", i64* %"state"
-  %"state_val" = load i64, i64* %"state"
-  %"eq" = icmp eq i64 %"state_val", 1
+  %".17" = call i64 @"get_task_state"(i64 %"next_idx_val.1")
+  store i64 %".17", i64* %"task_st"
+  %"task_st_val" = load i64, i64* %"task_st"
+  %"eq" = icmp eq i64 %"task_st_val", 1
   br i1 %"eq", label %"if.then", label %"if.merge"
 while.end:
   %"found_val" = load i64, i64* %"found"
@@ -543,27 +546,36 @@ if.merge:
   br label %"while.cond"
 if.then.1:
   %"current_idx_val.1" = load i64, i64* %"current_idx"
-  call void @"set_task_state"(i64 %"current_idx_val.1", i64 1)
+  %".26" = call i64 @"get_task_state"(i64 %"current_idx_val.1")
+  store i64 %".26", i64* %"current_state"
+  %"current_state_val" = load i64, i64* %"current_state"
+  %"eq.2" = icmp eq i64 %"current_state_val", 2
+  br i1 %"eq.2", label %"if.then.2", label %"if.merge.2"
+if.merge.1:
+  ret void
+if.then.2:
+  %"current_idx_val.2" = load i64, i64* %"current_idx"
+  call void @"set_task_state"(i64 %"current_idx_val.2", i64 1)
+  br label %"if.merge.2"
+if.merge.2:
   %"next_idx_val.2" = load i64, i64* %"next_idx"
   call void @"set_task_state"(i64 %"next_idx_val.2", i64 2)
   %"next_idx_val.3" = load i64, i64* %"next_idx"
   call void @"set_current_task_idx"(i64 %"next_idx_val.3")
-  %"current_idx_val.2" = load i64, i64* %"current_idx"
-  %".28" = call i64 @"get_task_addr"(i64 %"current_idx_val.2")
-  %"add.2" = add i64 %".28", 16
+  %"current_idx_val.3" = load i64, i64* %"current_idx"
+  %".33" = call i64 @"get_task_addr"(i64 %"current_idx_val.3")
+  %"add.2" = add i64 %".33", 16
   store i64 %"add.2", i64* %"current_rsp_addr"
   %"next_idx_val.4" = load i64, i64* %"next_idx"
-  %".30" = call i64 @"get_task_rsp"(i64 %"next_idx_val.4")
-  store i64 %".30", i64* %"next_rsp_val"
+  %".35" = call i64 @"get_task_rsp"(i64 %"next_idx_val.4")
+  store i64 %".35", i64* %"next_rsp_val"
   %"next_idx_val.5" = load i64, i64* %"next_idx"
-  %".32" = call i64 @"get_task_cr3"(i64 %"next_idx_val.5")
-  store i64 %".32", i64* %"next_cr3_val"
+  %".37" = call i64 @"get_task_cr3"(i64 %"next_idx_val.5")
+  store i64 %".37", i64* %"next_cr3_val"
   %"current_rsp_addr_val" = load i64, i64* %"current_rsp_addr"
-  %".34" = inttoptr i64 %"current_rsp_addr_val" to i8*
+  %".39" = inttoptr i64 %"current_rsp_addr_val" to i8*
   %"next_rsp_val_val" = load i64, i64* %"next_rsp_val"
   %"next_cr3_val_val" = load i64, i64* %"next_cr3_val"
-  call void @"switch_context"(i8* %".34", i64 %"next_rsp_val_val", i64 %"next_cr3_val_val")
+  call void @"switch_context"(i8* %".39", i64 %"next_rsp_val_val", i64 %"next_cr3_val_val")
   br label %"if.merge.1"
-if.merge.1:
-  ret void
 }

@@ -311,3 +311,37 @@ fn read_file(filename: str, dest_buf: ptr) -> int:
     free(comp_buf)
     
     return decomp_size
+
+@unsafe
+fn get_file_by_index(index: int, out_name: ptr) -> int:
+    if get_fs_mounted() == 0:
+        return 0 - 10
+        
+    let q: int = index / 10
+    let rem: int = index - q * 10
+    let entry_sec: int = 2 + q
+    
+    let temp_buf: ptr = malloc(512)
+    if temp_buf as int == 0:
+        return 0 - 1
+        
+    ahci_read(entry_sec, 1, temp_buf)
+    
+    let entry_offset: int = rem * 48
+    let entry_addr: int = temp_buf as int + entry_offset
+    
+    let mut i: int = 0
+    while i < 32:
+        let src_c_addr: int = entry_addr + i
+        let p_src_c: ptr[u8] = src_c_addr as ptr[u8]
+        let dest_c_addr: int = out_name as int + i
+        let p_dest_c: ptr[u8] = dest_c_addr as ptr[u8]
+        *p_dest_c = *p_src_c
+        i = i + 1
+        
+    let size_addr: int = entry_addr + 40
+    let p_size: ptr[u32] = size_addr as ptr[u32]
+    let size_val: int = *p_size as int
+    
+    free(temp_buf)
+    return size_val

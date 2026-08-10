@@ -1,8 +1,8 @@
 # kernel.os - LeopardOS Kernel Entry Point
 
 extern "C" fn clear_screen(color: u8)
-extern "C" fn print_char(col: int, row: int, c: u8, color: u8)
-extern "C" fn print_string(col: int, row: int, s: str, color: u8)
+extern "C" fn print_char(c: int, r: int, ch: u8, color: u8)
+extern "C" fn print_string(c: int, r: int, s: str, color: u8)
 extern "C" fn init_idt()
 extern "C" fn init_pmm(mbi_addr: ptr)
 extern "C" fn init_allocator()
@@ -35,6 +35,10 @@ extern "C" fn get_cr3() -> int
 extern "C" fn get_task1_entry() -> int
 extern "C" fn get_task2_entry() -> int
 
+extern "C" fn get_mouse_b1() -> int
+
+extern "C" fn extensions_init()
+
 # Phase 8 imports
 extern "C" fn init_ahci() -> int
 extern "C" fn mount_fs() -> int
@@ -49,6 +53,16 @@ extern "C" fn elf_load_and_spawn(elf_ptr: ptr, size: int, cap_token: int) -> int
 extern "C" fn init_lapic()
 extern "C" fn boot_ap_cores()
 
+# Phase 11 imports
+extern "C" fn init_usb() -> int
+extern "C" fn poll_usb_mouse() -> int
+extern "C" fn poll_usb_keyboard() -> u8
+extern "C" fn get_usb_init_status() -> int
+
+# Phase 12 imports
+extern "C" fn init_graphics(mbi_addr: ptr) -> int
+extern "C" fn compose_gui(typed_buf: str, usb_status: str, fs_status: str)
+
 # Freestanding runtime panic handler called on exceptions
 @noreturn
 fn on_panic(file: ptr, line: u32, reason: ptr):
@@ -61,7 +75,7 @@ fn on_panic(file: ptr, line: u32, reason: ptr):
 
 # Helper to print a 64-bit integer to the VGA text screen in hexadecimal
 @unsafe
-fn print_hex(col: int, row: int, val: int, color: u8):
+fn print_hex(cx: int, ry: int, val: int, color: u8):
     let mut temp_s: [u8; 19] = [0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8, 0 as u8]
     temp_s[0] = 48 as u8  # '0'
     temp_s[1] = 120 as u8 # 'x'
@@ -97,8 +111,8 @@ fn print_hex(col: int, row: int, val: int, color: u8):
     temp_s[18] = 0 as u8 # null-terminator
     
     # Blit string directly to VGA framebuffer (0xB8000)
-    let row_offset: int = row * 160
-    let col_offset: int = col * 2
+    let row_offset: int = ry * 160
+    let col_offset: int = cx * 2
     let mut vga_offset: int = row_offset + col_offset
     
     let mut j: int = 0
@@ -324,6 +338,16 @@ fn kernel_main(magic: u32, addr: ptr):
     let mut p_src: ptr[u8] = 0 as ptr[u8]
     let mut dest_byte_addr: int = 0
     let mut p_dest: ptr[u8] = 0 as ptr[u8]
+    let mut usb_res: int = 0
+    let mut usb_status_str: str = ""
+    let mut fs_status_str: str = ""
+    let mut g_res: int = 0
+    let mut typed_str_buf: ptr = 0 as ptr
+    let mut typed_len: int = 0
+    let mut needs_redraw: int = 0
+    let mut mouse_moved: int = 0
+    let mut usb_scancode: u8 = 0 as u8
+    let mut usb_ok_val: int = 0
 
     # 1. Custom Boot Screen: Black background with glowing ASCII Leopard face (spots and snout)
     clear_screen(0 as u8) # 0 = Black
@@ -342,7 +366,7 @@ fn kernel_main(magic: u32, addr: ptr):
     
     # Delay for visual effect
     delay = 0
-    while delay < 50000000:
+    while delay < 500000:
         delay = delay + 1
         
     # 2. Main System Screen Initialization
@@ -371,6 +395,7 @@ fn kernel_main(magic: u32, addr: ptr):
     init_lapic()
     print_string(2, 18, "Status: Local APIC initialized on Boot Core!", 10 as u8)
     boot_ap_cores()
+    usb_res = init_usb()
     
     # Allocation verification tests
     p1 = malloc(128)
@@ -640,9 +665,9 @@ fn kernel_main(magic: u32, addr: ptr):
     t1 = create_task(t1_addr as ptr, cr3_val, 15)
     
     # Construct mock ELF64 program header in memory
-    elf_file = malloc(128)
+    elf_file = malloc(256)
     j = 0
-    while j < 128:
+    while j < 256:
         let b_addr: int = elf_file as int + j
         let p_b: ptr[u8] = b_addr as ptr[u8]
         *p_b = 0 as u8
@@ -752,6 +777,8 @@ fn kernel_main(magic: u32, addr: ptr):
     print_string(2, 0, "LeopardOS Storage & Filesystem Diagnostic", 14 as u8)
     print_string(2, 1, "=========================================", 15 as u8)
     
+    fs_status_str = "LeopardFS partition mount failed!"
+    
     print_string(2, 3, "Status: Scanning PCI for AHCI SATA HBA...", 10 as u8)
     ahci_res = init_ahci()
     if ahci_res < 1:
@@ -764,6 +791,7 @@ fn kernel_main(magic: u32, addr: ptr):
             print_string(2, 5, "Status: LeopardFS partition mount failed!", 12 as u8)
         else:
             print_string(2, 5, "Status: LeopardFS partition mounted successfully!", 10 as u8)
+            fs_status_str = "LeopardFS partition mounted successfully!"
             
             diag_str = "LeopardFS block-compressed I/O test verified! Native AHCI driver works."
             diag_len = 72
@@ -783,44 +811,145 @@ fn kernel_main(magic: u32, addr: ptr):
             print_hex(30, 7, read_res, 11 as u8)
             print_string(2, 8, read_buf as str, 14 as u8)
             
-    print_string(2, 10, "=========================================", 15 as u8)
-    print_string(2, 11, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
-    update_cursor(2, 12)
+    # Load LEX extensions
+    extensions_init()
+            
+    let usb_status_val: int = get_usb_init_status()
+    if usb_status_val == 1:
+        print_string(2, 9, "Status: USB 3.0 XHCI & HID driver stack loaded successfully!", 10 as u8)
+        usb_status_str = "USB 3.0 XHCI & HID stack active!"
+    else:
+        print_string(2, 9, "Status: USB 3.0 XHCI controller initialization failed!", 12 as u8)
+        usb_status_str = "USB 3.0 XHCI driver failed!"
+            
+    # Initialize graphics mode (GOP Linear Framebuffer 800x600x32bpp)
+    g_res = init_graphics(addr)
     
-    cur_col = 2
-    cur_row = 12
-    scancode = 0 as u8
-    char_len = 0
     kbd_buf = malloc(8)
     kbd_buf_int = kbd_buf as int
     p_kbd = kbd_buf as ptr[u8]
     
-    while 1 == 1:
-        scancode = poll_keyboard()
-        if scancode != 0 as u8:
-            if scancode == 1 as u8:
-                # ESC key pressed - trigger exception!
-                print_string(2, 16, "Status: Triggering division-by-zero exception...", 14 as u8)
-                a = 10 as u32
-                b = 0 as u32
-                c = a / b
-                print_hex(48, 16, c as int, 10 as u8)
+    if g_res == 1:
+        # Initialize GUI state registers in memory (0x400B00 onwards)
+        let p_theme_init: ptr[int] = 4197120 as ptr[int] # 0x400B00
+        *p_theme_init = 0 # Default theme: Dark
+        let p_wall_init: ptr[int] = 4197128 as ptr[int] # 0x400B08
+        *p_wall_init = 0 # Default wallpaper: Solid
+        let p_exp_init: ptr[int] = 4197136 as ptr[int] # 0x400B10
+        *p_exp_init = 0 # Explorer closed
+        let p_set_init: ptr[int] = 4197144 as ptr[int] # 0x400B18
+        *p_set_init = 0 # Settings closed
+        let p_pick_init: ptr[int] = 4197152 as ptr[int] # 0x400B20
+        *p_pick_init = 0 # Picker closed
+        let p_view_init: ptr[int] = 4197160 as ptr[int] # 0x400B28
+        *p_view_init = 0 # Viewer closed
+        let p_click_init: ptr[int] = 4197168 as ptr[int] # 0x400B30
+        *p_click_init = 0 # Prev click state
+        
+        typed_str_buf = malloc(100)
+        let p_zero: ptr[u8] = typed_str_buf as ptr[u8]
+        *p_zero = 0 as u8
+        typed_len = 0
+        needs_redraw = 1
+        
+        while 1 == 1:
+            mouse_moved = 0
+            scancode = 0 as u8
+            
+            usb_ok_val = get_usb_init_status()
+            if usb_ok_val == 1:
+                mouse_moved = poll_usb_mouse()
+                usb_scancode = poll_usb_keyboard()
+                if usb_scancode != 0 as u8:
+                    scancode = usb_scancode
+                else:
+                    scancode = poll_keyboard()
             else:
-                char_len = scancode_to_utf8(scancode, kbd_buf)
-                if char_len > 0:
-                    b0 = *p_kbd
-                    if b0 == 10 as u8: # Enter
-                        cur_row = cur_row + 1
-                        cur_col = 2
-                    elif b0 == 8 as u8: # Backspace
-                        if cur_col > 2:
-                            cur_col = cur_col - 1
-                            print_char(cur_col, cur_row, 32 as u8, 15 as u8)
-                    else:
-                        print_char(cur_col, cur_row, b0, 15 as u8)
-                        cur_col = cur_col + 1
-                        if cur_col > 78:
+                scancode = poll_keyboard()
+                
+            if mouse_moved == 1:
+                needs_redraw = 1
+                
+            if scancode != 0 as u8:
+                needs_redraw = 1
+                if scancode == 1 as u8:
+                    a = 10 as u32
+                    b = 0 as u32
+                    c = a / b
+                else:
+                    char_len = scancode_to_utf8(scancode, kbd_buf)
+                    if char_len > 0:
+                        b0 = *p_kbd
+                        if b0 == 10 as u8:
+                            *p_zero = 0 as u8
+                            typed_len = 0
+                        elif b0 == 8 as u8:
+                            if typed_len > 0:
+                                typed_len = typed_len - 1
+                                let char_addr: int = typed_str_buf as int + typed_len
+                                let p_char: ptr[u8] = char_addr as ptr[u8]
+                                *p_char = 0 as u8
+                        else:
+                            if typed_len < 60:
+                                let char_addr: int = typed_str_buf as int + typed_len
+                                let p_char: ptr[u8] = char_addr as ptr[u8]
+                                *p_char = b0
+                                typed_len = typed_len + 1
+                                let term_addr_val: int = typed_str_buf as int + typed_len
+                                let p_term_byte: ptr[u8] = term_addr_val as ptr[u8]
+                                *p_term_byte = 0 as u8
+                                
+            if needs_redraw == 1:
+                compose_gui(typed_str_buf as str, usb_status_str, fs_status_str)
+                needs_redraw = 0
+                
+    else:
+        # Fallback to Text Mode typing shell
+        print_string(2, 10, "=========================================", 15 as u8)
+        print_string(2, 11, "Interactive typing shell. Press ESC to trigger Div-by-Zero exception.", 14 as u8)
+        update_cursor(2, 12)
+        
+        cur_col = 2
+        cur_row = 12
+        scancode = 0 as u8
+        char_len = 0
+        
+        while 1 == 1:
+            scancode = 0 as u8
+            usb_ok_val = get_usb_init_status()
+            if usb_ok_val == 1:
+                poll_usb_mouse()
+                usb_scancode = poll_usb_keyboard()
+                if usb_scancode != 0 as u8:
+                    scancode = usb_scancode
+                else:
+                    scancode = poll_keyboard()
+            else:
+                scancode = poll_keyboard()
+                
+            if scancode != 0 as u8:
+                if scancode == 1 as u8:
+                    print_string(2, 16, "Status: Triggering division-by-zero exception...", 14 as u8)
+                    a = 10 as u32
+                    b = 0 as u32
+                    c = a / b
+                    print_hex(48, 16, c as int, 10 as u8)
+                else:
+                    char_len = scancode_to_utf8(scancode, kbd_buf)
+                    if char_len > 0:
+                        b0 = *p_kbd
+                        if b0 == 10 as u8:
                             cur_row = cur_row + 1
                             cur_col = 2
-                    
-                    update_cursor(cur_col, cur_row)
+                        elif b0 == 8 as u8:
+                            if cur_col > 2:
+                                cur_col = cur_col - 1
+                                print_char(cur_col, cur_row, 32 as u8, 15 as u8)
+                        else:
+                            print_char(cur_col, cur_row, b0, 15 as u8)
+                            cur_col = cur_col + 1
+                            if cur_col > 78:
+                                cur_row = cur_row + 1
+                                cur_col = 2
+                        
+                        update_cursor(cur_col, cur_row)

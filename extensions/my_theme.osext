@@ -1,0 +1,9 @@
+@extend(gui)
+@meta name: "Midnight Panther", version: "1.0", author: "Hamza"
+
+extern "C" fn draw_rect_g(x: int, y: int, w: int, h: int, color: u32)
+
+@override(draw_mouse_cursor)
+fn my_custom_mouse(x: int, y: int):
+    # A completely red square cursor to prove the hook works!
+    draw_rect_g(x, y, 16, 16, 16711680 as u32)

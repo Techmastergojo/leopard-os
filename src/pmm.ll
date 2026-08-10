@@ -6,7 +6,7 @@ define i8* @"alloc_page"()
 {
 entry:
   %"bitmap_base" = alloca i64
-  store i64 5242880, i64* %"bitmap_base"
+  store i64 11534336, i64* %"bitmap_base"
   %"max_pages" = alloca i64
   store i64 262144, i64* %"max_pages"
   %"i" = alloca i64
@@ -126,7 +126,7 @@ entry:
   %"idx" = alloca i64
   store i64 %"div", i64* %"idx"
   %"bitmap_base" = alloca i64
-  store i64 5242880, i64* %"bitmap_base"
+  store i64 11534336, i64* %"bitmap_base"
   %"idx_val" = load i64, i64* %"idx"
   %"div.1" = sdiv i64 %"idx_val", 8
   %"byte_offset" = alloca i64
@@ -194,7 +194,7 @@ entry:
   %"mbi_addr.1" = alloca i8*
   store i8* %"mbi_addr", i8** %"mbi_addr.1"
   %"bitmap_base" = alloca i64
-  store i64 5242880, i64* %"bitmap_base"
+  store i64 11534336, i64* %"bitmap_base"
   %"max_pages" = alloca i64
   store i64 262144, i64* %"max_pages"
   %"i" = alloca i64

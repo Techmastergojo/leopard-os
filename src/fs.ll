@@ -789,3 +789,110 @@ if.merge.4:
   %"decomp_size_val" = load i64, i64* %"decomp_size"
   ret i64 %"decomp_size_val"
 }
+
+define i64 @"get_file_by_index"(i64 %"index", i8* %"out_name")
+{
+entry:
+  %"index.1" = alloca i64
+  store i64 %"index", i64* %"index.1"
+  %"out_name.1" = alloca i8*
+  store i8* %"out_name", i8** %"out_name.1"
+  %".6" = call i64 @"get_fs_mounted"()
+  %"eq" = icmp eq i64 %".6", 0
+  br i1 %"eq", label %"if.then", label %"if.merge"
+if.then:
+  %"sub" = sub i64 0, 10
+  ret i64 %"sub"
+if.merge:
+  %"index_val" = load i64, i64* %"index.1"
+  %"div" = sdiv i64 %"index_val", 10
+  %"q" = alloca i64
+  store i64 %"div", i64* %"q"
+  %"index_val.1" = load i64, i64* %"index.1"
+  %"q_val" = load i64, i64* %"q"
+  %"mul" = mul i64 %"q_val", 10
+  %"sub.1" = sub i64 %"index_val.1", %"mul"
+  %"rem" = alloca i64
+  store i64 %"sub.1", i64* %"rem"
+  %"q_val.1" = load i64, i64* %"q"
+  %"add" = add i64 2, %"q_val.1"
+  %"entry_sec" = alloca i64
+  store i64 %"add", i64* %"entry_sec"
+  %".12" = call i8* @"malloc"(i64 512)
+  %"temp_buf" = alloca i8*
+  store i8* %".12", i8** %"temp_buf"
+  %"temp_buf_val" = load i8*, i8** %"temp_buf"
+  %".14" = ptrtoint i8* %"temp_buf_val" to i64
+  %"eq.1" = icmp eq i64 %".14", 0
+  br i1 %"eq.1", label %"if.then.1", label %"if.merge.1"
+if.then.1:
+  %"sub.2" = sub i64 0, 1
+  ret i64 %"sub.2"
+if.merge.1:
+  %"entry_sec_val" = load i64, i64* %"entry_sec"
+  %"temp_buf_val.1" = load i8*, i8** %"temp_buf"
+  %".17" = call i64 @"ahci_read"(i64 %"entry_sec_val", i64 1, i8* %"temp_buf_val.1")
+  %"rem_val" = load i64, i64* %"rem"
+  %"mul.1" = mul i64 %"rem_val", 48
+  %"entry_offset" = alloca i64
+  store i64 %"mul.1", i64* %"entry_offset"
+  %"temp_buf_val.2" = load i8*, i8** %"temp_buf"
+  %".19" = ptrtoint i8* %"temp_buf_val.2" to i64
+  %"entry_offset_val" = load i64, i64* %"entry_offset"
+  %"add.1" = add i64 %".19", %"entry_offset_val"
+  %"entry_addr" = alloca i64
+  store i64 %"add.1", i64* %"entry_addr"
+  %"i" = alloca i64
+  store i64 0, i64* %"i"
+  br label %"while.cond"
+while.cond:
+  %"i_val" = load i64, i64* %"i"
+  %"lt" = icmp slt i64 %"i_val", 32
+  br i1 %"lt", label %"while.body", label %"while.end"
+while.body:
+  %"entry_addr_val" = load i64, i64* %"entry_addr"
+  %"i_val.1" = load i64, i64* %"i"
+  %"add.2" = add i64 %"entry_addr_val", %"i_val.1"
+  %"src_c_addr" = alloca i64
+  store i64 %"add.2", i64* %"src_c_addr"
+  %"src_c_addr_val" = load i64, i64* %"src_c_addr"
+  %".25" = inttoptr i64 %"src_c_addr_val" to i8*
+  %"p_src_c" = alloca i8*
+  store i8* %".25", i8** %"p_src_c"
+  %"out_name_val" = load i8*, i8** %"out_name.1"
+  %".27" = ptrtoint i8* %"out_name_val" to i64
+  %"i_val.2" = load i64, i64* %"i"
+  %"add.3" = add i64 %".27", %"i_val.2"
+  %"dest_c_addr" = alloca i64
+  store i64 %"add.3", i64* %"dest_c_addr"
+  %"dest_c_addr_val" = load i64, i64* %"dest_c_addr"
+  %".29" = inttoptr i64 %"dest_c_addr_val" to i8*
+  %"p_dest_c" = alloca i8*
+  store i8* %".29", i8** %"p_dest_c"
+  %"p_src_c_val" = load i8*, i8** %"p_src_c"
+  %".31" = load i8, i8* %"p_src_c_val"
+  %"p_dest_c_val" = load i8*, i8** %"p_dest_c"
+  store i8 %".31", i8* %"p_dest_c_val"
+  %"i_val.3" = load i64, i64* %"i"
+  %"add.4" = add i64 %"i_val.3", 1
+  store i64 %"add.4", i64* %"i"
+  br label %"while.cond"
+while.end:
+  %"entry_addr_val.1" = load i64, i64* %"entry_addr"
+  %"add.5" = add i64 %"entry_addr_val.1", 40
+  %"size_addr" = alloca i64
+  store i64 %"add.5", i64* %"size_addr"
+  %"size_addr_val" = load i64, i64* %"size_addr"
+  %".36" = inttoptr i64 %"size_addr_val" to i32*
+  %"p_size" = alloca i32*
+  store i32* %".36", i32** %"p_size"
+  %"p_size_val" = load i32*, i32** %"p_size"
+  %".38" = load i32, i32* %"p_size_val"
+  %".39" = zext i32 %".38" to i64
+  %"size_val" = alloca i64
+  store i64 %".39", i64* %"size_val"
+  %"temp_buf_val.3" = load i8*, i8** %"temp_buf"
+  call void @"free"(i8* %"temp_buf_val.3")
+  %"size_val_val" = load i64, i64* %"size_val"
+  ret i64 %"size_val_val"
+}

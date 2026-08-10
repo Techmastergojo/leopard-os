@@ -23,6 +23,13 @@ SECTIONS
     {
         *(.data)
     }
+    
+    .osext_meta : ALIGN(8)
+    {
+        __osext_meta_start = .;
+        *(.osext_meta)
+        __osext_meta_end = .;
+    }
 
     code_and_data_end = .;
 

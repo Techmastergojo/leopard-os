@@ -257,10 +257,10 @@ if.then:
 if.merge:
   %"receiver_id_val" = load i64, i64* %"receiver_id.1"
   %".17" = call i64 @"get_task_state"(i64 %"receiver_id_val")
-  %"state" = alloca i64
-  store i64 %".17", i64* %"state"
-  %"state_val" = load i64, i64* %"state"
-  %"eq.1" = icmp eq i64 %"state_val", 0
+  %"task_st" = alloca i64
+  store i64 %".17", i64* %"task_st"
+  %"task_st_val" = load i64, i64* %"task_st"
+  %"eq.1" = icmp eq i64 %"task_st_val", 0
   br i1 %"eq.1", label %"if.then.1", label %"if.merge.1"
 if.then.1:
   %"sub.1" = sub i64 0, 2
@@ -347,10 +347,10 @@ if.then:
 if.merge:
   %"receiver_id_val" = load i64, i64* %"receiver_id.1"
   %".15" = call i64 @"get_task_state"(i64 %"receiver_id_val")
-  %"state" = alloca i64
-  store i64 %".15", i64* %"state"
-  %"state_val" = load i64, i64* %"state"
-  %"eq.1" = icmp eq i64 %"state_val", 0
+  %"task_st" = alloca i64
+  store i64 %".15", i64* %"task_st"
+  %"task_st_val" = load i64, i64* %"task_st"
+  %"eq.1" = icmp eq i64 %"task_st_val", 0
   br i1 %"eq.1", label %"if.then.1", label %"if.merge.1"
 if.then.1:
   %"sub.1" = sub i64 0, 2

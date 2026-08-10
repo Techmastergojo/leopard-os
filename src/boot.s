@@ -67,7 +67,7 @@ _start:
     or $3, %eax
     mov %eax, (%edi)
 
-    # PDT[0..3] = Map first 8MB (4 entries * 2MB each) using Huge Pages
+    # PDT[0..7] = Map first 16MB (8 entries * 2MB each) using Huge Pages
     mov $pdt, %edi
     mov $0x83, %eax
     mov %eax, (%edi)
@@ -80,6 +80,18 @@ _start:
     
     mov $0x600083, %eax
     mov %eax, 24(%edi)
+
+    mov $0x800083, %eax
+    mov %eax, 32(%edi)
+
+    mov $0xA00083, %eax
+    mov %eax, 40(%edi)
+
+    mov $0xC00083, %eax
+    mov %eax, 48(%edi)
+
+    mov $0xE00083, %eax
+    mov %eax, 56(%edi)
 
 
     # Enable PAE
@@ -387,7 +399,7 @@ ap_start32:
     mov %ax, %ss
     
     # Load CR3 with PML4 address
-    mov $0x10a000, %eax
+    mov $pml4, %eax
     mov %eax, %cr3
     
     # Enable PAE in CR4
@@ -436,5 +448,23 @@ ap_start64:
 ap_trampoline_end:
 
 
+.global lex_call_hook_2
+.type lex_call_hook_2, @function
+lex_call_hook_2:
+    mov %rdi, %rax
+    mov %rsi, %rdi
+    mov %rdx, %rsi
+    call *%rax
+    ret
 
+.global get_osext_meta_start
+.type get_osext_meta_start, @function
+get_osext_meta_start:
+    lea __osext_meta_start(%rip), %rax
+    ret
 
+.global get_osext_meta_end
+.type get_osext_meta_end, @function
+get_osext_meta_end:
+    lea __osext_meta_end(%rip), %rax
+    ret

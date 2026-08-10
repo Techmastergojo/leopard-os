@@ -120,7 +120,7 @@ define void @"init_allocator"()
 {
 entry:
   %"heap_head_storage" = alloca i64
-  store i64 3145472, i64* %"heap_head_storage"
+  store i64 2093056, i64* %"heap_head_storage"
   %"heap_start" = alloca i64
   store i64 2097152, i64* %"heap_start"
   %"heap_head_storage_val" = load i64, i64* %"heap_head_storage"
@@ -131,7 +131,7 @@ entry:
   %"p_head_val" = load i64*, i64** %"p_head"
   store i64 %"heap_start_val", i64* %"p_head_val"
   %"heap_start_val.1" = load i64, i64* %"heap_start"
-  call void @"set_block_size"(i64 %"heap_start_val.1", i64 1048552)
+  call void @"set_block_size"(i64 %"heap_start_val.1", i64 8388584)
   %"heap_start_val.2" = load i64, i64* %"heap_start"
   %".8" = trunc i64 1 to i8
   call void @"set_block_free"(i64 %"heap_start_val.2", i8 %".8")
@@ -159,7 +159,7 @@ entry:
   %"aligned_size" = alloca i64
   store i64 %"shl", i64* %"aligned_size"
   %"heap_head_storage" = alloca i64
-  store i64 3145472, i64* %"heap_head_storage"
+  store i64 2093056, i64* %"heap_head_storage"
   %"heap_head_storage_val" = load i64, i64* %"heap_head_storage"
   %".8" = inttoptr i64 %"heap_head_storage_val" to i64*
   %"p_head" = alloca i64*
@@ -339,7 +339,7 @@ if.merge:
   %".9" = trunc i64 1 to i8
   call void @"set_block_free"(i64 %"block_addr_val", i8 %".9")
   %"heap_head_storage" = alloca i64
-  store i64 3145472, i64* %"heap_head_storage"
+  store i64 2093056, i64* %"heap_head_storage"
   %"heap_head_storage_val" = load i64, i64* %"heap_head_storage"
   %".12" = inttoptr i64 %"heap_head_storage_val" to i64*
   %"p_head" = alloca i64*

@@ -4,7 +4,7 @@ extern "C" fn get_cr3() -> int
 extern "C" fn alloc_page() -> ptr
 extern "C" fn map_page(pml4_addr: ptr, virt_addr: int, phys_addr: int, flags: int)
 extern "C" fn create_task(entry: ptr, cr3: int, cap: int) -> int
-extern "C" fn print_string(col: int, row: int, s: str, color: u8)
+extern "C" fn print_string(c: int, r: int, s: str, color: u8)
 
 @unsafe
 fn elf_load_and_spawn(elf_ptr: ptr, size: int, cap_token: int) -> int:
